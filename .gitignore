@@ -1,0 +1,40 @@
+# Unity
+/Game/[Ll]ibrary/
+/Game/[Tt]emp/
+/Game/[Oo]bj/
+/Game/[Bb]uild/
+/Game/[Bb]uilds/
+/Game/[Ll]ogs/
+/Game/[Uu]ser[Ss]ettings/
+/Game/[Mm]emoryCaptures/
+/Game/[Rr]ecordings/
+/Game/*.csproj
+/Game/*.sln
+/Game/*.slnx
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+crashlytics-build.properties
+/Game/Assets/StreamingAssets/aa*
+
+# IDEs
+.vs/
+.vscode/
+.idea/
+*.suo
+*.user
+
+# .NET test project
+Tests/**/bin/
+Tests/**/obj/
+TestResults/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Playwright
+Tests/Playwright/node_modules/
+Tests/Playwright/test-results/
+Tests/Playwright/playwright-report/
