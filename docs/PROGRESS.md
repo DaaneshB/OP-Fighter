@@ -10,7 +10,7 @@ Planning docs (source of truth for scope and design):
 
 | Phase | Status |
 | --- | --- |
-| 0. Foundation | In review (waiting on DB's Unity setup below) |
+| 0. Foundation | Done |
 | 1. Core loop and input | Not started |
 | 2. Movement | Not started |
 | 3. Combat basics | Not started |
@@ -35,12 +35,16 @@ Planning docs (source of truth for scope and design):
 - CI: `core-tests.yml` runs on every push and pull request. `webgl.yml` builds the browser version with GameCI
   and deploys it to GitHub Pages, and skips itself until the Unity setup below is done.
 
-## One-time setup for DB (finishes phase 0)
+- DB opened the project in Unity 6000.6.12f1 and installed URP, Input System, 2D Sprite and 2D Pixel Perfect.
+  Claude committed the generated files, renamed the default scene to `Assets/Scenes/Boot.unity`, added it to the
+  build list, and set WebGL compression to Disabled.
+
+## One-time setup for DB (done except step 7)
 
 Claude can't run the Unity editor, so these steps generate Unity's own project files.
 
 1. Pull the `phase-0-foundation` branch (or `main` after merging).
-2. In Unity Hub: **Add > Add project from disk**, pick the `Game` folder, choose Unity 6.7.
+2. In Unity Hub: **Add > Add project from disk**, pick the `Game` folder, choose Unity 6.6 (6000.6.12f1).
 3. Once it opens, in **Window > Package Manager > Unity Registry**, install:
    - Universal RP
    - Input System (say **Yes** when asked to restart and enable the new input backend)
