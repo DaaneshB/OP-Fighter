@@ -1,0 +1,6 @@
+{
+  "id": "stand_heavy", "name": "Standing heavy", "input": "5H", "totalFrames": 32,
+  "hits": [{ "active": [9, 12], "box": { "x": 18, "y": 40, "w": 52, "h": 22 },
+    "damage": 100, "hitstun": 20, "blockstun": 16, "hitstop": 13, "knockback": 550, "guard": "mid" }],
+  "hurtboxes": [{ "frames": [8, 18], "x": 10, "y": 38, "w": 52, "h": 24 }]
+}

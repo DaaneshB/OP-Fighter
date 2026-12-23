@@ -8,6 +8,8 @@ namespace OPFighter.Core.Simulation
     /// </summary>
     public static class Pushing
     {
+        public static bool IsAtWall(in FighterState f, CharacterData d) => AtWall(f, d);
+
         public static int WallLimit(CharacterData d)
             => GameConstants.PixelsToSubpixels(GameConstants.StageHalfWidthPx) - GameConstants.PixelsToSubpixels(d.PushWidth) / 2;
 
@@ -15,7 +17,7 @@ namespace OPFighter.Core.Simulation
         public static void Vertical(in FighterState f, CharacterData d, out int bottom, out int top)
         {
             int sp = GameConstants.SubpixelsPerPixel;
-            if (f.StateId == StateIds.Air)
+            if (f.Airborne)
             {
                 bottom = f.PosY + d.AirPushBottom * sp;
                 top = bottom + d.AirPushHeight * sp;
@@ -23,7 +25,8 @@ namespace OPFighter.Core.Simulation
             else
             {
                 bottom = f.PosY;
-                top = bottom + (f.StateId == StateIds.Crouch ? d.CrouchPushHeight : d.PushHeight) * sp;
+                bool crouched = f.StateId == StateIds.Crouch || f.HasFlag(FighterState.FlagCrouching);
+                top = bottom + (crouched ? d.CrouchPushHeight : d.PushHeight) * sp;
             }
         }
 

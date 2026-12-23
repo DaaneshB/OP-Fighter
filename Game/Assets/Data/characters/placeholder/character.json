@@ -21,5 +21,11 @@
     "crouchHeight": 56,
     "airBottom": 24,
     "airHeight": 48
-  }
+  },
+  "hurtboxes": {
+    "stand": { "x": -15, "y": 0, "w": 30, "h": 80 },
+    "crouch": { "x": -16, "y": 0, "w": 32, "h": 56 },
+    "air": { "x": -14, "y": 20, "w": 28, "h": 56 }
+  },
+  "knockdownFrames": 40
 }

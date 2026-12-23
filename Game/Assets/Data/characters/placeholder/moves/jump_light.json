@@ -1,0 +1,5 @@
+{
+  "id": "jump_light", "name": "Jumping light", "input": "jL", "totalFrames": 20,
+  "hits": [{ "active": [4, 12], "box": { "x": 8, "y": 16, "w": 26, "h": 16 },
+    "damage": 35, "hitstun": 14, "blockstun": 11, "hitstop": 8, "knockback": 250, "guard": "overhead" }]
+}

@@ -1,0 +1,6 @@
+{
+  "id": "crouch_medium", "name": "Crouching medium", "input": "2M", "totalFrames": 22,
+  "hits": [{ "active": [6, 8], "box": { "x": 16, "y": 4, "w": 44, "h": 12 },
+    "damage": 55, "hitstun": 15, "blockstun": 12, "hitstop": 10, "knockback": 400, "guard": "low" }],
+  "hurtboxes": [{ "frames": [1, 22], "x": -16, "y": 0, "w": 32, "h": 56 }, { "frames": [5, 12], "x": 10, "y": 2, "w": 44, "h": 14 }]
+}

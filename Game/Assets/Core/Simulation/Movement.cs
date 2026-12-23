@@ -69,6 +69,8 @@ namespace OPFighter.Core.Simulation
                     if (f.StateFrame >= d.JumpStartup - 1)
                     {
                         Enter(ref f, StateIds.Air);
+                        f.Airborne = true;
+                        f.SetFlag(FighterState.FlagAirAttackUsed, false);
                         f.VelY = d.JumpVelocity;
                         int speed = f.JumpDir > 0 ? d.JumpForwardSpeed : f.JumpDir < 0 ? d.JumpBackSpeed : 0;
                         f.VelX = speed * f.JumpDir * facing;
@@ -92,11 +94,13 @@ namespace OPFighter.Core.Simulation
             return true;
         }
 
-        /// <summary>Step 6 (first half): apply velocity and gravity, and land.</summary>
+        /// <summary>Step 6 (first half): apply velocity, pushback and gravity, and land.</summary>
         public static void Move(ref FighterState f, CharacterData d)
         {
-            f.PosX += f.VelX;
-            if (f.StateId != StateIds.Air) return;
+            f.PosX += f.VelX + f.PushVel;
+            f.PushVel -= f.PushVel / 8;
+            if (f.PushVel > -8 && f.PushVel < 8) f.PushVel = 0;
+            if (!f.Airborne) return;
 
             f.PosY += f.VelY;
             f.VelY -= d.Gravity;
@@ -106,7 +110,10 @@ namespace OPFighter.Core.Simulation
                 f.VelY = 0;
                 f.VelX = 0;
                 f.JumpDir = 0;
-                Enter(ref f, d.JumpLanding > 0 ? StateIds.Landing : StateIds.Idle);
+                f.Airborne = false;
+                // Hit in the air: land in a knockdown. Anything else (jump, air attack): normal landing.
+                if (f.StateId == StateIds.AirHit) Enter(ref f, StateIds.Knockdown);
+                else Enter(ref f, d.JumpLanding > 0 ? StateIds.Landing : StateIds.Idle);
             }
         }
     }
