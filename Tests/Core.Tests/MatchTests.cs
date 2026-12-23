@@ -9,9 +9,16 @@ namespace OPFighter.Core.Tests
     {
         private static readonly MatchSettings Settings = new MatchSettings
         {
-            CharacterP1 = 0, CharacterP2 = 1, HealthP1 = 1000, HealthP2 = 990,
+            CharacterP1 = 0, CharacterP2 = 1,
             SchemeP1 = ControlScheme.Classic, SchemeP2 = ControlScheme.Simplified,
         };
+
+        private static Match NewMatch()
+        {
+            var p2 = TestData.Placeholder();
+            p2.Health = 990;
+            return new Match(Settings, TestData.Placeholder(), p2);
+        }
 
         /// <summary>Deterministic pseudo-random inputs (xorshift), so tests don't depend on System.Random.</summary>
         private static byte[] RandomInputs(uint seed, int frames)
@@ -28,7 +35,7 @@ namespace OPFighter.Core.Tests
 
         private static uint Run(byte[] p1, byte[] p2)
         {
-            var m = new Match(Settings);
+            var m = NewMatch();
             for (int i = 0; i < p1.Length; i++) m.Step(p1[i], p2[i]);
             return m.State.ComputeHash();
         }
@@ -36,7 +43,7 @@ namespace OPFighter.Core.Tests
         [Fact]
         public void New_match_starts_in_fight_with_full_timer_facing_each_other()
         {
-            var m = new Match(Settings);
+            var m = NewMatch();
             Assert.Equal(MatchPhase.Fight, m.State.Phase);
             Assert.Equal(99 * 60, m.State.RoundTimer);
             Assert.True(m.State.P1.FacingRight);
@@ -70,12 +77,12 @@ namespace OPFighter.Core.Tests
             var p1 = RandomInputs(7, 1200);
             var p2 = RandomInputs(8, 1200);
 
-            var a = new Match(Settings);
+            var a = NewMatch();
             for (int i = 0; i < 500; i++) a.Step(p1[i], p2[i]);
             var saved = a.State.Clone();
             for (int i = 500; i < 1200; i++) a.Step(p1[i], p2[i]);
 
-            var b = new Match(Settings);
+            var b = NewMatch();
             b.State.CopyFrom(saved);
             for (int i = 500; i < 1200; i++) b.Step(p1[i], p2[i]);
 
@@ -85,7 +92,7 @@ namespace OPFighter.Core.Tests
         [Fact]
         public void Clone_is_independent_of_the_original()
         {
-            var m = new Match(Settings);
+            var m = NewMatch();
             m.Step(0, 0);
             var saved = m.State.Clone();
             uint before = saved.ComputeHash();
@@ -97,7 +104,7 @@ namespace OPFighter.Core.Tests
         [Fact]
         public void Round_times_out_after_99_seconds()
         {
-            var m = new Match(Settings);
+            var m = NewMatch();
             for (int i = 0; i < 99 * 60 - 1; i++) m.Step(0, 0);
             Assert.Equal(MatchPhase.Fight, m.State.Phase);
             Assert.Equal(1, m.State.RoundTimer);
@@ -109,7 +116,7 @@ namespace OPFighter.Core.Tests
         [Fact]
         public void Freeze_stops_the_timer_but_still_buffers_input()
         {
-            var m = new Match(Settings);
+            var m = NewMatch();
             m.State.FreezeFrames = 3;
             int timer = m.State.RoundTimer;
             foreach (var raw in InputScript.Frames("2 3 6", true)) m.Step(raw, 0);
@@ -127,7 +134,7 @@ namespace OPFighter.Core.Tests
         [Fact]
         public void Each_player_is_read_with_their_own_facing_and_scheme()
         {
-            var m = new Match(Settings);
+            var m = NewMatch();
             var p1 = InputScript.Frames("5 2 3 6L", facingRight: true);
             var p2 = InputScript.Frames("5 5 5 6S", facingRight: false);
             using var e1 = p1.GetEnumerator();

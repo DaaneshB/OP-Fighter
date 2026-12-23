@@ -29,6 +29,23 @@ namespace OPFighter.Core.Input
             }
         }
 
+        /// <summary>Frames allowed between the two taps of a dash.</summary>
+        public const int DashTapWindow = 12;
+
+        /// <summary>
+        /// A dash: forward (or back) pressed this frame, released, and pressed before within
+        /// <see cref="DashTapWindow"/> frames. Only the exact cardinal direction counts, so
+        /// rolling through down-forward doesn't dash.
+        /// </summary>
+        public static bool DoubleTap(InputBuffer buffer, int direction, bool facingRight)
+        {
+            if (buffer.Count < 3) return false;
+            if (buffer.Numpad(0, facingRight) != direction || buffer.Numpad(1, facingRight) == direction) return false;
+            for (int f = 2; f <= DashTapWindow && f < buffer.Count; f++)
+                if (buffer.Numpad(f, facingRight) == direction) return true;
+            return false;
+        }
+
         /// <summary>Does a buffered direction satisfy a motion step?</summary>
         public static bool StepMatches(int step, int dir)
         {

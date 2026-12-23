@@ -18,6 +18,8 @@ namespace OPFighter.Core.Simulation
         public int VelX;
         public int VelY;
         public bool FacingRight;
+        /// <summary>Direction of the current jump: 1 forward, 0 straight up, -1 back (relative to facing at take-off).</summary>
+        public int JumpDir;
 
         public int Health;
         public int Meter;
@@ -38,7 +40,7 @@ namespace OPFighter.Core.Simulation
         public void AddToHash(ref StateHash h)
         {
             h.Add(CharacterId); h.Add(StateId); h.Add(StateFrame);
-            h.Add(PosX); h.Add(PosY); h.Add(VelX); h.Add(VelY); h.Add(FacingRight);
+            h.Add(PosX); h.Add(PosY); h.Add(VelX); h.Add(VelY); h.Add(FacingRight); h.Add(JumpDir);
             h.Add(Health); h.Add(Meter); h.Add(Hitstun); h.Add(Blockstun);
             h.Add(JuggleCount); h.Add(ComboHits); h.Add(ComboScale); h.Add(ParryWindow); h.Add(Flags);
             h.Add(Script0); h.Add(Script1); h.Add(Script2); h.Add(Script3);
