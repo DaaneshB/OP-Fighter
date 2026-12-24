@@ -25,7 +25,7 @@ namespace OPFighter.Game
             s.Text(0, 40, Stage.W, 30, "OP FIGHTER", 26, TextAnchor.MiddleCenter, Gold);
             s.Text(0, 70, Stage.W, 12, "a One Piece fan fighting game", 7, TextAnchor.MiddleCenter, Soft);
             List(s, FrontEnd.TitleItems, f.Cursor, 110);
-            s.Text(0, Stage.H - 18, Stage.W, 10, "Enter or U to choose  -  controller: A", 6, TextAnchor.MiddleCenter, Soft);
+            s.Text(0, Stage.H - 18, Stage.W, 10, "Enter or U to choose  -  controller: Cross", 6, TextAnchor.MiddleCenter, Soft);
         }
 
         public static void DevicesScreen(Stage s, FrontEnd f)
@@ -39,7 +39,7 @@ namespace OPFighter.Game
                 s.Text(x, 64, Stage.W / 2 - 50, 14, p == 0 ? "P1" : (f.Mode == GameMode.Training ? "P2 (dummy)" : "P2"), 10, TextAnchor.MiddleCenter, Color.white);
                 s.Text(x, 88, Stage.W / 2 - 50, 14, DeviceName(f.Slot[p]), 9, TextAnchor.MiddleCenter, Soft);
             }
-            s.Text(0, 140, Stage.W, 10, "Press A on a controller to take P2  -  left or right swaps sides", 6, TextAnchor.MiddleCenter, Soft);
+            s.Text(0, 140, Stage.W, 10, "Press Cross on a controller to take P2  -  left or right swaps sides", 6, TextAnchor.MiddleCenter, Soft);
             s.Text(0, 152, Stage.W, 10, "Browsers only see a controller after you press one of its buttons", 6, TextAnchor.MiddleCenter, Soft);
             s.Text(0, 172, Stage.W, 12, "P1: confirm to continue  -  back to return", 7, TextAnchor.MiddleCenter, Gold);
         }
