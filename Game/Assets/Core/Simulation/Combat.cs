@@ -153,6 +153,17 @@ namespace OPFighter.Core.Simulation
             return n;
         }
 
+        /// <summary>The attacker's hitboxes that are active this frame (spent hits included), for the training display.</summary>
+        public static int ActiveHitboxes(in FighterState f, CharacterData d, Box[] into)
+        {
+            if (!StateIds.IsMove(f.StateId)) return 0;
+            var move = d.Moves[StateIds.MoveIndex(f.StateId)];
+            int frame = f.StateFrame + 1, n = 0;
+            foreach (var hit in move.Hits)
+                if (frame >= hit.ActiveStart && frame <= hit.ActiveEnd && n < into.Length) into[n++] = hit.Box;
+            return n;
+        }
+
         private static readonly Box[] Scratch = new Box[16];
 
         public static HitEvent Detect(in FighterState att, CharacterData da, in FighterState def, CharacterData dd)

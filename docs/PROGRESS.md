@@ -117,6 +117,34 @@ Decision: the architecture doc called for one copyable struct; C# 9 structs can'
 Known gaps for later phases: after a KO the fighters can still move and hit (phase 6 adds rounds); no specials,
 cancels, meter, parry or juggle limits yet (phase 5).
 
+## Phase 4: what was done (code complete, browser check pending)
+
+- `Game/Assets/Scripts` (assembly `OPFighter.Game`, references the core and the Input System):
+  - `MatchRunner`: creates itself when any scene loads (no scene setup), loads the placeholder fighter, steps the core
+    at a fixed 60 FPS with `FrameClock`, and resets 150 frames after a KO or time out (real rounds are phase 6).
+  - `Stage` and `FighterView`: draws at 384x216 with whole-number scaling and letterboxing, through IMGUI so the
+    placeholder doesn't depend on URP materials. Rectangles for fighters, a camera that follows the midpoint,
+    and the hitbox display (blue hurtboxes, red active hitboxes, white pushbox, yellow foot anchor). F1 toggles it.
+  - `Hud`: health bars, timer, combo counter, K.O. and TIME banners, controls line.
+  - `PlayerInput`: P1 WASD + U I O (L M H) and J (S); P2 arrows + numpad 4 5 6 and numpad 0; gamepads with stick or
+    d-pad, X Y RB = L M H and A = S. F5 resets.
+  - `DebugBridge` + `Plugins/WebGL/DebugBridge.jslib`: publishes `window.opfState` (frame, phase, timer, hash, both
+    fighters) every frame, and takes `SendMessage("MatchRunner", "DebugInput", "1 6L")` to drive a player.
+- Data moved to `Game/Assets/Resources/Data` so the build can load it; the core tests read the same files.
+- WebGL template `Assets/WebGLTemplates/OPFighter` (selected in ProjectSettings) exposes `window.unityInstance`.
+- `Tests/Web/smoke.mjs`: Playwright test that loads the build, checks the timer runs, walks P1 in and lands a light.
+  It runs in the WebGL workflow after the build. The harness itself was checked against a mock page.
+- `Tests/Game.Compile`: CI compile check of the Unity scripts against UnityEngine 2021.3 reference assemblies and a
+  small Input System stand-in. It catches typos and core mismatches, not Unity 6 specific problems.
+- Core: `Combat.ActiveHitboxes` for the display. 151 core tests pass.
+
+### Not verified yet
+
+The Unity scripts have never been compiled by Unity itself, and the WebGL build and browser test have never run,
+because the repository has no Unity license secrets yet. Phase 4's done test (DB plays on GitHub Pages, the
+Playwright test lands a hit) is still open. Opening `Game/` in Unity 6000.6.12f1 and pressing Play is the quickest
+way to find errors before the secrets exist.
+
 ## Running the core tests
 
 ```
@@ -125,9 +153,14 @@ dotnet test Tests/Core.Tests
 
 Requires the .NET 8 SDK. No Unity install needed.
 
+## Open items for DB
+
+1. Add repository secrets `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD` (https://game.ci/docs/github/activation).
+2. Settings > Pages > Source: GitHub Actions.
+3. Then run the WebGL workflow (it runs on pushes to main, or by hand from the Actions tab). It builds, runs the
+   browser smoke test and publishes to Pages. Phase 4 is done once that passes and DB has played it.
+
 ## Next step
 
-Phase 4 (first playable): `MatchRunner`, placeholder `FighterView` rectangles with hitbox display, camera, basic HUD,
-keyboard and controller input, `DebugBridge` and a Playwright smoke test that lands a hit in the browser build.
-Before it starts DB adds the `UNITY_LICENSE`, `UNITY_EMAIL` and `UNITY_PASSWORD` secrets and sets Pages to
-GitHub Actions.
+Phase 5 (SF3 systems): specials and cancels, projectiles, super meter, EX with the 20% boost, supers with flash,
+parry, chip, juggle limits and the 20% simplified-input reduction. All core work, testable without Unity.

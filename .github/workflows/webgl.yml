@@ -58,6 +58,21 @@ jobs:
           projectPath: Game
           targetPlatform: WebGL
           buildName: OPFighter
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Browser smoke test (loads the build, walks in and lands a hit)
+        working-directory: Tests/Web
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          node smoke.mjs ../../build/WebGL/OPFighter
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-screenshot
+          path: Tests/Web/smoke.png
+          if-no-files-found: ignore
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/WebGL/OPFighter

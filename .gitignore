@@ -38,3 +38,7 @@ Thumbs.db
 Tests/Playwright/node_modules/
 Tests/Playwright/test-results/
 Tests/Playwright/playwright-report/
+
+# Browser test dependencies
+Tests/Web/node_modules/
+Tests/Web/smoke.png
