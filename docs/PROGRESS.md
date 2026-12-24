@@ -191,7 +191,7 @@ placeholder data, and hit sparks or screen shake (phase 13).
   J, K throw, L super, Esc), keyboard B (arrows, numpad 4 5 6 0, 1 throw, 2 super, numpad Enter), controller
   (DB's PS5 DualSense layout: stick or d-pad, Square Triangle Circle = L M H, Cross = S, R1 throw, R2 super, Options). Rebinding, JSON save and load.
 - Menu flow (`Core/Flow/FrontEnd.cs`, plain C# and tested): title (versus or training), device step (keyboard P1,
-  first controller P2, keyboard B if there is none; a controller pressing A takes P2; left or right swaps sides),
+  first controller P2, keyboard B if there is none; a controller pressing Cross takes P2; left or right swaps sides),
   character select (5 roster slots, classic or simplified controls per player, training picks the dummy too),
   pause (resume, training options, controls, character select, title), results (rematch, character select,
   title), and a pause when a seated controller is unplugged until it returns or a keyboard takes over.
@@ -204,6 +204,29 @@ placeholder data, and hit sparks or screen shake (phase 13).
 
 Not done: G14's controls display is the remapping list in the pause menu (no separate graphic), and versus
 character select uses placeholder data for all 5 slots until phase 8 onward.
+
+## Phase 7: art pipeline (stand-in art)
+
+Built before Luffy's art exists, so the art can drop straight in. Details in [ART_PIPELINE.md](ART_PIPELINE.md).
+
+- Format (`Core/Art/SpriteSet.cs`): one sheet per character plus `sprites.json` with cell rectangles, foot anchors
+  and named animations (cell + duration per key, looping or not). `CheckAgainst` reports missing state animations
+  and move animations whose length differs from the move.
+- `SpritePicker` (Core) chooses the cell from the fighter state only (state, crouch flag, `StateFrame`), with
+  fallbacks: crouching to standing, EX to normal, landing to crouch, anything else to idle.
+- `tools/art/opf_art.py`: builds from frame folders or an Aseprite export (tags, `anchor` slices, ms timing),
+  reads the magenta anchor pixel, trims, removes duplicate cells and packs a power-of-two sheet; checks alpha,
+  colour count and palette, the anchor colour, missing animations and move timing; draws hitbox previews;
+  draws stand-in mannequin frames timed from a character's move data (striking pose on exactly the active frames).
+- Placeholder now ships stand-in sprites for all 16 states and 16 moves (1024x256 sheet, 58 cells).
+- Unity: `SpriteLibrary` loads the sheet and JSON, `Stage.Sprite` draws a cell on its anchor (mirrored, clipped),
+  `FighterView` draws sprites (box fallback without art), P2 gets a blue tint until palette swaps.
+  `Editor/ArtImportSettings.cs` forces point filter, no mipmaps, no compression, no resize under `Resources/Art`.
+- Tests: 212 core tests (7 new art tests) and 7 Python tests for the tool, both in CI, plus the art check.
+  The editor script is compile-checked against a small UnityEditor stub.
+
+Not done: Luffy's real art (waiting on DB's reference and sheets), palette swaps (phase 12), hit sparks and
+effects.
 
 ## Running the core tests
 
@@ -222,6 +245,6 @@ Requires the .NET 8 SDK. No Unity install needed.
 
 ## Next step
 
-Phase 7 (art pipeline, Luffy): needs DB's approved Luffy reference sprite and first animation sheets. Before the
-art arrives, the import tool (sprite sheets to `sprites.json`, foot anchors, palette check) can be built and tested
-with stand-in sheets. Opening the project in Unity to check phases 4 to 6 is still the top open item.
+Luffy's art: DB's approved reference sprite and first sheets (idle, walk, 5L) go in `Art/characters/luffy/`
+following ART_PIPELINE.md, then `opf_art.py build luffy`. Then phase 8 (Luffy's full moveset). Opening the
+project in Unity to check phases 4 to 7 is still the top open item.

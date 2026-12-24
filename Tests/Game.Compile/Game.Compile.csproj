@@ -16,7 +16,9 @@
   <ItemGroup>
     <Compile Include="../../Game/Assets/Core/**/*.cs" LinkBase="Core" />
     <Compile Include="../../Game/Assets/Scripts/**/*.cs" LinkBase="Scripts" />
+    <Compile Include="../../Game/Assets/Editor/**/*.cs" LinkBase="Editor" />
     <Compile Include="InputSystemStub.cs" />
+    <Compile Include="UnityEditorStub.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="UnityEngine.Modules" Version="2021.3.33" PrivateAssets="all" />

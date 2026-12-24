@@ -29,8 +29,8 @@ namespace OPFighter.Game
         private readonly FrameClock _clock = new FrameClock();
         private readonly DebugBridge _bridge = new DebugBridge();
         private readonly Stage _stage = new Stage();
-        private readonly FighterView _p1View = new FighterView(new Color(0.85f, 0.2f, 0.2f));
-        private readonly FighterView _p2View = new FighterView(new Color(0.2f, 0.45f, 0.9f));
+        private readonly FighterView _p1View = new FighterView(new Color(0.85f, 0.2f, 0.2f), Color.white);
+        private readonly FighterView _p2View = new FighterView(new Color(0.2f, 0.45f, 0.9f), new Color(0.7f, 0.82f, 1f)); // until palette swaps
         private bool _showBoxes;
         private string _error;
 
