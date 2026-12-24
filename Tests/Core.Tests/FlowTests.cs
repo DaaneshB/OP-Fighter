@@ -252,7 +252,10 @@ namespace OPFighter.Core.Tests
             Assert.Equal("j", a[ControlAction.S]);
             var pad = new ControlBindings(BindingLayout.Gamepad);
             Assert.Equal("buttonWest", pad[ControlAction.L]);
-            Assert.Equal("rightShoulder", pad[ControlAction.H]);
+            Assert.Equal("buttonNorth", pad[ControlAction.M]);
+            Assert.Equal("buttonEast", pad[ControlAction.H]);
+            Assert.Equal("rightShoulder", pad[ControlAction.ThrowShortcut]);
+            Assert.Equal("rightTrigger", pad[ControlAction.SuperShortcut]);
             Assert.Equal("buttonSouth", pad[ControlAction.S]);
             Assert.Equal("start", pad[ControlAction.Pause]);
         }

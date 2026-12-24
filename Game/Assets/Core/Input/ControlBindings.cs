@@ -99,8 +99,9 @@ namespace OPFighter.Core.Input
         private static readonly string[] KeyboardBDefaults =
             { "upArrow", "downArrow", "leftArrow", "rightArrow", "numpad4", "numpad5", "numpad6", "numpad0", "numpad1", "numpad2", "numpadEnter" };
         private static readonly string[] GamepadDefaults =
-            { "dpad/up", "dpad/down", "dpad/left", "dpad/right", "buttonWest", "buttonNorth", "rightShoulder", "buttonSouth",
-              "buttonEast", "rightTrigger", "start" };
+            // DB's DualSense layout: Square, Triangle, Circle = L, M, H; Cross = S; R1 = throw; R2 = super; Options = pause.
+            { "dpad/up", "dpad/down", "dpad/left", "dpad/right", "buttonWest", "buttonNorth", "buttonEast", "buttonSouth",
+              "rightShoulder", "rightTrigger", "start" };
 
         public static string[] Defaults(BindingLayout layout)
         {

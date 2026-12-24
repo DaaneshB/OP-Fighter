@@ -189,7 +189,7 @@ placeholder data, and hit sparks or screen shake (phase 13).
 - Controls (`Core/Input/ControlBindings.cs`) follow the
   [keyboard P1 / controller P2 plan](https://claude.ai/artifact/VcoPydDmKQh7w1ae513XXu): keyboard A (WASD, U I O,
   J, K throw, L super, Esc), keyboard B (arrows, numpad 4 5 6 0, 1 throw, 2 super, numpad Enter), controller
-  (stick or d-pad, X Y RB, A, B throw, RT super, Start; on DB's PS5 DualSense: Square Triangle R1, Cross, Circle throw, R2 super, Options). Rebinding, JSON save and load.
+  (DB's PS5 DualSense layout: stick or d-pad, Square Triangle Circle = L M H, Cross = S, R1 throw, R2 super, Options). Rebinding, JSON save and load.
 - Menu flow (`Core/Flow/FrontEnd.cs`, plain C# and tested): title (versus or training), device step (keyboard P1,
   first controller P2, keyboard B if there is none; a controller pressing A takes P2; left or right swaps sides),
   character select (5 roster slots, classic or simplified controls per player, training picks the dummy too),
