@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace OPFighter.Game
 {
-    /// <summary>Health bars, timer, combo counters and banners. Meter bars arrive with phase 5's systems.</summary>
+    /// <summary>Health bars, super meter, timer, combo counters, parry and super-flash cues, banners.</summary>
     public static class Hud
     {
         private const int BarW = 150, BarH = 8, BarY = 8;
@@ -14,6 +14,9 @@ namespace OPFighter.Game
         {
             HealthBar(s, 10, st.P1.Health, d1.Health, false);
             HealthBar(s, Stage.W - 10 - BarW, st.P2.Health, d2.Health, true);
+
+            MeterBar(s, 10, st.P1.Meter, false);
+            MeterBar(s, Stage.W - 10 - MeterW, st.P2.Meter, true);
 
             int seconds = (st.RoundTimer + GameConstants.FramesPerSecond - 1) / GameConstants.FramesPerSecond;
             s.Text(Stage.W / 2 - 16, 2, 32, 20, seconds.ToString(), 14, TextAnchor.MiddleCenter, Color.white);
@@ -32,6 +35,20 @@ namespace OPFighter.Game
             s.Text(4, Stage.H - 12, Stage.W - 8, 10,
                 "P1 WASD + U I O / J    P2 arrows + num 4 5 6 / 0    F1 hitboxes " + (showBoxes ? "on" : "off") + "    F5 reset",
                 6, TextAnchor.MiddleCenter, new Color(1f, 1f, 1f, 0.7f));
+        }
+
+        private const int MeterW = 90, MeterH = 5;
+
+        private static void MeterBar(Stage s, int x, int meter, bool anchorRight)
+        {
+            int y = Stage.H - 24;
+            s.ScreenFill(x - 1, y - 1, MeterW + 2, MeterH + 2, Color.black);
+            s.ScreenFill(x, y, MeterW, MeterH, new Color(0.1f, 0.1f, 0.25f));
+            int w = MeterW * Mathf.Clamp(meter, 0, Meter.Max) / Meter.Max;
+            int left = anchorRight ? x + MeterW - w : x;
+            bool full = meter >= Meter.SuperCost, ex = meter >= Meter.ExCost;
+            s.ScreenFill(left, y, w, MeterH, full ? new Color(1f, 0.4f, 1f) : ex ? new Color(0.3f, 0.8f, 1f) : new Color(0.2f, 0.4f, 0.9f));
+            s.ScreenFill(x + MeterW / 2, y, 1, MeterH, new Color(1f, 1f, 1f, 0.6f)); // EX threshold
         }
 
         private static void HealthBar(Stage s, int x, int health, int max, bool anchorRight)

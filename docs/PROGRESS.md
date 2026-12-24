@@ -145,6 +145,37 @@ because the repository has no Unity license secrets yet. Phase 4's done test (DB
 Playwright test lands a hit) is still open. Opening `Game/` in Unity 6000.6.12f1 and pressing Play is the quickest
 way to find errors before the secrets exist.
 
+## Phase 5: what was done
+
+- Move data: specials have a `motion` (qcf, qcb, dp, charge) and a simplified `slot` (neutral, forward, back, down),
+  optionally a `strength` so L/M/H versions can differ. `exOf` names the special an EX version replaces. Also
+  `cancel` (none/special/super), `invulnerable` frames, `moveX` forward movement, `launch` on hits, `superFlash`,
+  and a `projectile` block (spawn frame, offset, speed, life, box, hit count and interval, hit data).
+- Placeholder fighter: fireball (QCF / S+6) with an EX version, invulnerable launching uppercut (DP / S+2),
+  two-hit rush (QCB / S+4), charge low slide (charge / S+5) and a three-hit super (QCF QCF+S / S+H).
+- `Combat`:
+  - Specials and supers start from neutral or cancel a move that has made contact (normals marked `cancel:
+    special` into specials and supers, specials into supers) up to 10 frames after its last active frame.
+  - Special or super inputs entered during hitstop or the super flash are buffered for the first free frame.
+  - Meter (0 to 100): +3 landing a normal, +4 a special, +1 when blocked, +2 taking a hit, +1 blocking,
+    +2 starting a non-EX special (so whiffs build meter), +4 parrying. EX costs 50 (without 50 the plain version
+    comes out), the super costs 100.
+  - EX specials deal 20% more, simplified specials 20% less (applied to chip too); supers get neither.
+  - Parry: a fresh tap of forward opens a 10-frame window for mids and overheads, a tap of down for lows. Then
+    20 frames before another tap counts. A parry costs no health, freezes both fighters for 16 frames and frees the
+    defender at once, so they act first. Projectiles can be parried. No air parry yet (stretch goal).
+  - Juggles: launchers put a grounded fighter into the air; each air hit adds to the juggle count, and at the
+    character's `juggleLimit` (default 3) further hits pass through.
+- `Projectiles` and `Entity`: up to 8 entities in `MatchState`, spawned on a move's spawn frame, moved in step 7,
+  removed offstage or when spent; opposing projectiles cancel. A projectile's owner is never pushed back.
+- Super flash: `MatchState.FlashOwner` and a global freeze; the Unity view darkens the screen.
+- Unity view: meter bars with the EX mark, projectiles, super-flash dimming. `DebugBridge` input lists
+  (`"2 5*38,6,5"`) and a scripted parry in the browser smoke test (the same script is checked in the core).
+- 179 core tests pass.
+
+Not done in phase 5: air parry (stretch goal), guard-parry during blockstun, strength-specific specials in the
+placeholder data, and hit sparks or screen shake (phase 13).
+
 ## Running the core tests
 
 ```
@@ -162,5 +193,6 @@ Requires the .NET 8 SDK. No Unity install needed.
 
 ## Next step
 
-Phase 5 (SF3 systems): specials and cancels, projectiles, super meter, EX with the 20% boost, supers with flash,
-parry, chip, juggle limits and the 20% simplified-input reduction. All core work, testable without Unity.
+Phase 6 (match flow and training): rounds, best of 3, KO and time out, title, mode select, character select,
+pause menu, training mode with hitbox display, frame data and dummy settings. Round logic and training options
+go in the core first with tests; menus are Unity code (still waiting on the Unity secrets for a real build).

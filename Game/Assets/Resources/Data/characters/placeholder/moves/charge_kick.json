@@ -1,0 +1,7 @@
+{
+  "id": "charge_kick", "name": "Sliding kick", "type": "special", "motion": "charge", "slot": "neutral", "totalFrames": 36,
+  "moveX": [{ "frames": [5, 12], "speed": 500 }],
+  "hits": [{ "active": [9, 13], "box": { "x": 14, "y": 0, "w": 44, "h": 14 },
+    "damage": 80, "chip": 8, "hitstun": 20, "blockstun": 14, "hitstop": 10, "knockback": 300, "guard": "low", "knockdown": true }],
+  "hurtboxes": [{ "frames": [1, 36], "x": -16, "y": 0, "w": 32, "h": 50 }]
+}

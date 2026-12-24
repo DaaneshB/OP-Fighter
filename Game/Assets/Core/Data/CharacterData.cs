@@ -42,6 +42,8 @@ namespace OPFighter.Core.Data
 
         /// <summary>Frames spent on the floor after a knockdown before getting up.</summary>
         public int KnockdownFrames;
+        /// <summary>Most hits a fighter can take while falling in a juggle before further hits pass through.</summary>
+        public int JuggleLimit;
 
         public readonly List<MoveData> Moves = new List<MoveData>();
 
@@ -49,6 +51,40 @@ namespace OPFighter.Core.Data
         public int FindMove(string input)
         {
             for (int i = 0; i < Moves.Count; i++) if (Moves[i].Input == input) return i;
+            return -1;
+        }
+
+        public int FindById(string id)
+        {
+            for (int i = 0; i < Moves.Count; i++) if (Moves[i].Id == id) return i;
+            return -1;
+        }
+
+        /// <summary>
+        /// The special a command asks for: by motion in classic controls or by slot in simplified ones, preferring a
+        /// version made for the pressed button. With ex, returns the special's EX version if it has one (else the
+        /// special itself). -1 if the character has no such special.
+        /// </summary>
+        public int FindSpecial(Input.Command cmd, bool ex)
+        {
+            int any = -1;
+            for (int i = 0; i < Moves.Count; i++)
+            {
+                var m = Moves[i];
+                if (m.Type != MoveType.Special || m.ExOf != null) continue;
+                bool match = cmd.IsSimplified ? m.Slot == cmd.Slot : m.Motion == cmd.Motion;
+                if (!match) continue;
+                if (m.Strength == cmd.Strength) { any = i; break; }
+                if (m.Strength == Input.Strength.None && any < 0) any = i;
+            }
+            if (any < 0 || !ex) return any;
+            for (int i = 0; i < Moves.Count; i++) if (Moves[i].ExOf == Moves[any].Id) return i;
+            return any;
+        }
+
+        public int FindSuper()
+        {
+            for (int i = 0; i < Moves.Count; i++) if (Moves[i].Type == MoveType.Super) return i;
             return -1;
         }
 
@@ -70,6 +106,12 @@ namespace OPFighter.Core.Data
                 {
                     if (Moves[i].Id == Moves[k].Id) Require(false, $"two moves share the id '{Moves[i].Id}'");
                     if (Moves[i].Input == Moves[k].Input) Require(false, $"two moves share the input '{Moves[i].Input}'");
+                }
+            foreach (var m in Moves)
+                if (m.ExOf != null)
+                {
+                    int b = FindById(m.ExOf);
+                    Require(b >= 0 && Moves[b].Type == MoveType.Special, $"EX move '{m.Id}' names unknown special '{m.ExOf}'");
                 }
         }
 
@@ -99,6 +141,7 @@ namespace OPFighter.Core.Data
                 HurtCrouch = Box.FromJson(j["hurtboxes"]["crouch"]),
                 HurtAir = Box.FromJson(j["hurtboxes"]["air"]),
                 KnockdownFrames = j.IntOr("knockdownFrames", 40),
+                JuggleLimit = j.IntOr("juggleLimit", 3),
             };
             d.Validate();
             return d;

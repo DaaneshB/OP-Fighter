@@ -109,10 +109,27 @@ namespace OPFighter.Game
             var st = _match.State;
             _stage.Follow(GameConstants.SubpixelsToPixels(st.P1.PosX), GameConstants.SubpixelsToPixels(st.P2.PosX));
             DrawBackground();
+            if (st.FlashOwner != 0) _stage.ScreenFill(0, 0, Stage.W, Stage.H, new Color(0f, 0f, 0f, 0.55f)); // super flash
             _p1View.Draw(_stage, st.P1, _p1Data, _showBoxes);
             _p2View.Draw(_stage, st.P2, _p2Data, _showBoxes);
+            DrawProjectiles(st);
             int resetIn = st.Phase == MatchPhase.KO || st.Phase == MatchPhase.TimeOut ? ResetDelay - _endFrames : 0;
             Hud.Draw(_stage, st, _p1Data, _p2Data, _showBoxes, resetIn);
+        }
+
+        private void DrawProjectiles(MatchState st)
+        {
+            foreach (var e in st.Entities)
+            {
+                if (!e.Active) continue;
+                var p = Projectiles.Data(e, _p1Data, _p2Data);
+                p.Box.World(e.PosX, e.PosY, e.FacingRight, out int l, out int r, out int b, out int t);
+                int x = GameConstants.SubpixelsToPixels(l), y = GameConstants.SubpixelsToPixels(b);
+                int w = GameConstants.SubpixelsToPixels(r - l), h = GameConstants.SubpixelsToPixels(t - b);
+                var c = e.Owner == 0 ? new Color(1f, 0.6f, 0.3f) : new Color(0.4f, 0.8f, 1f);
+                _stage.Fill(x, y, w, h, c);
+                if (_showBoxes) _stage.Outline(x, y, w, h, Color.red);
+            }
         }
 
         private void DrawBackground()

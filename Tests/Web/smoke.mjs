@@ -60,6 +60,22 @@ try {
   check(after.p2.health < before, `P1's light hits P2 (health ${before} -> ${after.p2.health})`);
   await send("DebugInput", "1 off");
 
+  // Phase 5: a scripted parry. Both scripts start on the same frame: P1 presses light at close range,
+  // P2 taps forward 2 frames later, inside the 10-frame parry window.
+  await send("DebugReset", "");
+  await waitFrames(3);
+  await page.evaluate(() => {
+    const u = window.unityInstance;
+    u.SendMessage("MatchRunner", "DebugInput", "1 6*35,5*2,5L,5");
+    u.SendMessage("MatchRunner", "DebugInput", "2 5*38,6,5");
+  });
+  await waitFrames(60);
+  const parried = await state();
+  check(parried.p2.parries === 1 && parried.p2.health === 1000,
+        `P2 parries P1's light (parries ${parried.p2.parries}, health ${parried.p2.health})`);
+  await send("DebugInput", "1 off");
+  await send("DebugInput", "2 off");
+
   await page.screenshot({ path: "smoke.png" });
   check(errors.length === 0, `no page errors${errors.length ? ": " + errors.join("; ") : ""}`);
 } catch (e) {

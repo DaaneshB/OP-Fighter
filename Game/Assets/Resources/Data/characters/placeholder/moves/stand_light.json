@@ -1,5 +1,5 @@
 {
-  "id": "stand_light", "name": "Standing light", "input": "5L", "totalFrames": 13,
+  "id": "stand_light", "name": "Standing light", "input": "5L", "totalFrames": 13, "cancel": "special",
   "hits": [{ "active": [4, 5], "box": { "x": 18, "y": 56, "w": 32, "h": 10 },
     "damage": 30, "hitstun": 13, "blockstun": 10, "hitstop": 8, "knockback": 150, "guard": "mid" }],
   "hurtboxes": [{ "frames": [3, 7], "x": 10, "y": 54, "w": 30, "h": 12 }]
