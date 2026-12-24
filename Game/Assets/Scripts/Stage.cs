@@ -70,6 +70,15 @@ namespace OPFighter.Game
             GUI.color = Color.white;
         }
 
+        /// <summary>A rectangle outline in native screen pixels.</summary>
+        public void Outline(int x, int y, int w, int h, Color c, int thickness)
+        {
+            ScreenFill(x, y, w, thickness, c);
+            ScreenFill(x, y + h - thickness, w, thickness, c);
+            ScreenFill(x, y, thickness, h, c);
+            ScreenFill(x + w - thickness, y, thickness, h, c);
+        }
+
         /// <summary>Text in native screen pixels; size is in native pixels too.</summary>
         public void Text(int x, int y, int w, int h, string text, int size, TextAnchor anchor, Color c)
         {

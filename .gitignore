@@ -42,3 +42,4 @@ Tests/Playwright/playwright-report/
 # Browser test dependencies
 Tests/Web/node_modules/
 Tests/Web/smoke.png
+Tests/Web/title.png

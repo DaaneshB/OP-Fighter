@@ -10,7 +10,7 @@ namespace OPFighter.Game
     {
         private const int BarW = 150, BarH = 8, BarY = 8;
 
-        public static void Draw(Stage s, MatchState st, CharacterData d1, CharacterData d2, bool showBoxes, int resetIn)
+        public static void Draw(Stage s, MatchState st, CharacterData d1, CharacterData d2, bool showBoxes)
         {
             HealthBar(s, 10, st.P1.Health, d1.Health, false);
             HealthBar(s, Stage.W - 10 - BarW, st.P2.Health, d2.Health, true);
@@ -24,17 +24,38 @@ namespace OPFighter.Game
             if (st.P1.ComboHits > 1) s.Text(Stage.W - 110, 40, 100, 14, st.P1.ComboHits + " HITS", 10, TextAnchor.MiddleRight, Color.yellow);
             if (st.P2.ComboHits > 1) s.Text(10, 40, 100, 14, st.P2.ComboHits + " HITS", 10, TextAnchor.MiddleLeft, Color.yellow);
 
+            // Round win markers under each health bar.
+            if (!st.Training.Enabled)
+                for (int i = 0; i < GameConstants.RoundsToWin; i++)
+                {
+                    s.ScreenFill(10 + i * 8, BarY + BarH + 3, 6, 4, i < st.WinsP1 ? new Color(1f, 0.8f, 0.1f) : new Color(0f, 0f, 0f, 0.5f));
+                    s.ScreenFill(Stage.W - 16 - i * 8, BarY + BarH + 3, 6, 4, i < st.WinsP2 ? new Color(1f, 0.8f, 0.1f) : new Color(0f, 0f, 0f, 0.5f));
+                }
+
             string banner = null;
-            if (st.Phase == MatchPhase.KO) banner = "K.O.";
+            if (st.Phase == MatchPhase.Intro) banner = st.PhaseFrame < 45 ? "ROUND " + st.Round : "FIGHT!";
+            else if (st.Phase == MatchPhase.KO) banner = "K.O.";
             else if (st.Phase == MatchPhase.TimeOut) banner = "TIME";
             if (banner != null)
                 s.Text(0, 80, Stage.W, 40, banner, 28, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.2f));
-            if (resetIn > 0)
-                s.Text(0, 118, Stage.W, 14, "next round in " + (resetIn / GameConstants.FramesPerSecond + 1), 8, TextAnchor.MiddleCenter, Color.white);
+
+            if (st.Training.Enabled) TrainingPanel(s, st, d1);
 
             s.Text(4, Stage.H - 12, Stage.W - 8, 10,
-                "P1 WASD + U I O / J    P2 arrows + num 4 5 6 / 0    F1 hitboxes " + (showBoxes ? "on" : "off") + "    F5 reset",
+                "Esc / Start: pause    F1 hitboxes " + (showBoxes ? "on" : "off") + (st.Training.Enabled ? "    F5 reset position" : ""),
                 6, TextAnchor.MiddleCenter, new Color(1f, 1f, 1f, 0.7f));
+        }
+
+        private static void TrainingPanel(Stage s, MatchState st, CharacterData d1)
+        {
+            var fd = st.FrameData;
+            s.ScreenFill(4, 52, 112, 46, new Color(0f, 0f, 0f, 0.5f));
+            string move = fd.MoveIndex >= 0 ? d1.Moves[fd.MoveIndex].Name : "-";
+            string adv = fd.HasAdvantage ? (fd.Advantage > 0 ? "+" : "") + fd.Advantage + (fd.Blocked ? " on block" : " on hit") : "-";
+            s.Text(8, 54, 108, 10, "Move: " + move, 6, TextAnchor.MiddleLeft, Color.white);
+            s.Text(8, 64, 108, 10, "Startup: " + (fd.MoveIndex >= 0 ? fd.Startup.ToString() : "-"), 6, TextAnchor.MiddleLeft, Color.white);
+            s.Text(8, 74, 108, 10, "Advantage: " + adv, 6, TextAnchor.MiddleLeft, Color.white);
+            s.Text(8, 84, 108, 10, "Damage: " + fd.Damage + "   Dummy: " + st.Training.Dummy, 6, TextAnchor.MiddleLeft, Color.white);
         }
 
         private const int MeterW = 90, MeterH = 5;
