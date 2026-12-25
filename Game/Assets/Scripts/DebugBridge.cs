@@ -65,10 +65,14 @@ namespace OPFighter.Game
                 b.IndexOf('L') >= 0, b.IndexOf('M') >= 0, b.IndexOf('H') >= 0, b.IndexOf('S') >= 0);
         }
 
-        public void Publish(MatchState st)
+        public void Publish(MatchState st, string screen)
         {
             _sb.Clear();
             _sb.Append("{\"frame\":").Append(st.Frame)
+               .Append(",\"screen\":\"").Append(screen).Append('"')
+               .Append(",\"round\":").Append(st.Round)
+               .Append(",\"winsP1\":").Append(st.WinsP1)
+               .Append(",\"winsP2\":").Append(st.WinsP2)
                .Append(",\"phase\":\"").Append(st.Phase.ToString()).Append('"')
                .Append(",\"timer\":").Append(st.RoundTimer)
                .Append(",\"hash\":").Append(st.ComputeHash())

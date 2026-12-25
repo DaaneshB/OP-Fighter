@@ -25,6 +25,14 @@ const url = `http://127.0.0.1:${server.address().port}/`;
 
 const browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
 const page = await browser.newPage({ viewport: { width: 768, height: 432 } });
+// A fake standard-layout controller for the P2 check. window.fakePad.axes / .buttons drive it.
+await page.addInitScript(() => {
+  const pad = { id: "Fake controller (STANDARD GAMEPAD)", index: 0, connected: true, mapping: "standard", timestamp: 0,
+                axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })) };
+  window.fakePad = pad;
+  navigator.getGamepads = () => { pad.timestamp = performance.now(); return [pad, null, null, null]; };
+  window.connectFakePad = () => { const e = new Event("gamepadconnected"); e.gamepad = pad; window.dispatchEvent(e); };
+});
 const errors = [];
 page.on("pageerror", e => errors.push(String(e)));
 let failed = false;
@@ -32,15 +40,25 @@ const check = (ok, msg) => { console.log(`${ok ? "ok  " : "FAIL"} ${msg}`); if (
 
 try {
   await page.goto(url);
-  await page.waitForFunction(() => window.unityInstance && window.opfState, null, { timeout: 120_000 });
-  check(true, "game loaded and publishes state");
+  await page.waitForFunction(() => window.unityInstance, null, { timeout: 120_000 });
+  await page.screenshot({ path: "title.png" });
+  check(true, "game loaded (title screen screenshot saved)");
 
   const state = () => page.evaluate(() => window.opfState);
   const send = (method, arg) => page.evaluate(([m, a]) => window.unityInstance.SendMessage("MatchRunner", m, a), [method, arg]);
   const waitFrames = async n => { const f = (await state()).frame; await page.waitForFunction(t => window.opfState.frame >= t, f + n, { timeout: 30_000 }); };
+  // Rounds open with a 90-frame "Round 1 / Fight!" intro in which nobody can act.
+  // A new match restarts the frame count, so clear the old state and wait for the new match to publish.
+  const restart = async (method, arg) => {
+    await page.evaluate(() => { window.opfState = null; });
+    await send(method, arg);
+    await page.waitForFunction(() => window.opfState, null, { timeout: 30_000 });
+  };
+  const waitFight = () => page.waitForFunction(() => window.opfState && window.opfState.phase === "Fight", null, { timeout: 30_000 });
 
-  await send("DebugReset", "");
-  await waitFrames(5);
+  await restart("DebugStartMatch", "versus");
+  check(true, "match starts and publishes state");
+  await waitFight();
   const s0 = await state();
   check(s0.phase === "Fight", `round is running (phase ${s0.phase})`);
   await waitFrames(30);
@@ -62,8 +80,8 @@ try {
 
   // Phase 5: a scripted parry. Both scripts start on the same frame: P1 presses light at close range,
   // P2 taps forward 2 frames later, inside the 10-frame parry window.
-  await send("DebugReset", "");
-  await waitFrames(3);
+  await restart("DebugReset", "");
+  await waitFight();
   await page.evaluate(() => {
     const u = window.unityInstance;
     u.SendMessage("MatchRunner", "DebugInput", "1 6*35,5*2,5L,5");
@@ -77,6 +95,25 @@ try {
   await send("DebugInput", "2 off");
 
   await page.screenshot({ path: "smoke.png" });
+
+  // Phase 6: keyboard P1 / controller P2. A faked controller should be seated as P2 and move them.
+  // Browser controller emulation is fragile, so this check only warns.
+  await page.evaluate(() => window.connectFakePad());
+  await restart("DebugStartMatch", "versus");
+  await waitFight();
+  const x0 = (await state()).p2.x;
+  await page.evaluate(() => { window.fakePad.axes[0] = 1; });   // stick right: P2 (facing left) walks back
+  await waitFrames(20);
+  await page.evaluate(() => { window.fakePad.axes[0] = 0; });
+  const x1 = (await state()).p2.x;
+  console.log(`${x1 > x0 ? "ok  " : "WARN"} fake controller moves P2 (x ${x0} -> ${x1})`);
+
+  // Training mode starts with no round intro and the timer stopped.
+  await restart("DebugStartMatch", "training");
+  await waitFrames(30);
+  const t = await state();
+  await waitFrames(30);
+  check(t.phase === "Fight" && (await state()).timer === t.timer, "training starts at once and its timer is stopped");
   check(errors.length === 0, `no page errors${errors.length ? ": " + errors.join("; ") : ""}`);
 } catch (e) {
   check(false, String(e));

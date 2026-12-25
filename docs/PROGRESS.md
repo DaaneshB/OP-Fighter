@@ -176,6 +176,35 @@ way to find errors before the secrets exist.
 Not done in phase 5: air parry (stretch goal), guard-parry during blockstun, strength-specific specials in the
 placeholder data, and hit sparks or screen shake (phase 13).
 
+## Phase 6: what was done (core tested, Unity side not yet run)
+
+- Rounds (`Match`): optional round intro (`MatchSettings.RoundIntroFrames`, 90 in the game, 0 in tests) when
+  nobody can act; KO and time out award the round (double KO and equal-health time out give both players the
+  round); 150 frames later the next round starts with full health and positions reset, meter kept; first to 2
+  wins, both reaching 2 is a draw (`MatchState.Winner` 1, 2 or 3). No hits land outside the fight phase.
+- Training (`Training.cs`, `MatchState.Training`): no timer or KOs, infinite health (refills when a combo ends),
+  infinite meter, dummy modes (controlled by P2, stand, crouch, jump, block: holds back only while P1 attacks,
+  crouching for lows), live frame data for P1's last move (startup, advantage on hit or block, combo damage),
+  and `Match.ResetPositions` (middle or either corner).
+- Controls (`Core/Input/ControlBindings.cs`) follow the
+  [keyboard P1 / controller P2 plan](https://claude.ai/artifact/VcoPydDmKQh7w1ae513XXu): keyboard A (WASD, U I O,
+  J, K throw, L super, Esc), keyboard B (arrows, numpad 4 5 6 0, 1 throw, 2 super, numpad Enter), controller
+  (DB's PS5 DualSense layout: stick or d-pad, Square Triangle Circle = L M H, Cross = S, R1 throw, R2 super, Options). Rebinding, JSON save and load.
+- Menu flow (`Core/Flow/FrontEnd.cs`, plain C# and tested): title (versus or training), device step (keyboard P1,
+  first controller P2, keyboard B if there is none; a controller pressing A takes P2; left or right swaps sides),
+  character select (5 roster slots, classic or simplified controls per player, training picks the dummy too),
+  pause (resume, training options, controls, character select, title), results (rematch, character select,
+  title), and a pause when a seated controller is unplugged until it returns or a keyboard takes over.
+- Unity (`Scripts/`): `InputRouter` replaces `PlayerInput` (device seats, bindings saved in PlayerPrefs, menu
+  buttons, remapping by pressing a key), `MenuView` draws the screens, the HUD gains round markers, round banners
+  and the training panel, `MatchRunner` runs the flow. Roster slots without their own data use the placeholder.
+- Browser test: starts a match through `DebugStartMatch`, waits out the round intro, adds a faked controller check
+  for P2 (warning only, browser controller emulation is fragile) and a training check.
+- 205 core tests pass; the Unity scripts pass the compile check (it caught a `Screen` name clash with Unity).
+
+Not done: G14's controls display is the remapping list in the pause menu (no separate graphic), and versus
+character select uses placeholder data for all 5 slots until phase 8 onward.
+
 ## Running the core tests
 
 ```
@@ -193,6 +222,6 @@ Requires the .NET 8 SDK. No Unity install needed.
 
 ## Next step
 
-Phase 6 (match flow and training): rounds, best of 3, KO and time out, title, mode select, character select,
-pause menu, training mode with hitbox display, frame data and dummy settings. Round logic and training options
-go in the core first with tests; menus are Unity code (still waiting on the Unity secrets for a real build).
+Phase 7 (art pipeline, Luffy): needs DB's approved Luffy reference sprite and first animation sheets. Before the
+art arrives, the import tool (sprite sheets to `sprites.json`, foot anchors, palette check) can be built and tested
+with stand-in sheets. Opening the project in Unity to check phases 4 to 6 is still the top open item.

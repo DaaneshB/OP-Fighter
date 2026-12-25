@@ -71,7 +71,9 @@ jobs:
         if: always()
         with:
           name: smoke-screenshot
-          path: Tests/Web/smoke.png
+          path: |
+            Tests/Web/smoke.png
+            Tests/Web/title.png
           if-no-files-found: ignore
       - uses: actions/upload-pages-artifact@v3
         with:

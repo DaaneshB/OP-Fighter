@@ -26,6 +26,14 @@ namespace OPFighter.Core.Simulation
         public int WinsP2;
         /// <summary>Frames left in a global freeze (hitstop, parry freeze, super flash). Nothing moves while it is above zero.</summary>
         public int FreezeFrames;
+        /// <summary>Frames spent in the current phase (round intro, round end).</summary>
+        public int PhaseFrame;
+        /// <summary>Frames actually simulated (not frozen). Frame data is measured in these.</summary>
+        public int ActiveFrame;
+        /// <summary>Set when the match is over: 1 or 2 for the winner, 3 for a draw.</summary>
+        public int Winner;
+        public TrainingOptions Training;
+        public FrameData FrameData;
 
         /// <summary>1 or 2 while that player's super flash freezes the screen, else 0.</summary>
         public int FlashOwner;
@@ -51,6 +59,11 @@ namespace OPFighter.Core.Simulation
             WinsP1 = other.WinsP1;
             WinsP2 = other.WinsP2;
             FreezeFrames = other.FreezeFrames;
+            PhaseFrame = other.PhaseFrame;
+            ActiveFrame = other.ActiveFrame;
+            Winner = other.Winner;
+            Training = other.Training;
+            FrameData = other.FrameData;
             FlashOwner = other.FlashOwner;
             System.Array.Copy(other.Entities, Entities, Entity.Max);
             P1 = other.P1;
@@ -73,6 +86,9 @@ namespace OPFighter.Core.Simulation
             var h = new StateHash();
             h.Add(Frame); h.Add((int)Phase); h.Add(RoundTimer); h.Add(Round);
             h.Add(WinsP1); h.Add(WinsP2); h.Add(FreezeFrames); h.Add(FlashOwner);
+            h.Add(PhaseFrame); h.Add(ActiveFrame); h.Add(Winner);
+            Training.AddToHash(ref h);
+            FrameData.AddToHash(ref h);
             for (int i = 0; i < Entity.Max; i++) Entities[i].AddToHash(ref h);
             P1.AddToHash(ref h);
             P2.AddToHash(ref h);
