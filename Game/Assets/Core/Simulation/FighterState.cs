@@ -1,0 +1,50 @@
+using OPFighter.Core.Input;
+
+namespace OPFighter.Core.Simulation
+{
+    /// <summary>
+    /// Everything about one fighter that changes during a match. A plain struct of integers,
+    /// so copying it copies the fighter. Fields used by later phases start at zero.
+    /// </summary>
+    public struct FighterState
+    {
+        public int CharacterId;
+        public int StateId;
+        public int StateFrame;
+
+        /// <summary>Position in subpixels. X = 0 is the stage centre, Y = 0 is the floor.</summary>
+        public int PosX;
+        public int PosY;
+        public int VelX;
+        public int VelY;
+        public bool FacingRight;
+
+        public int Health;
+        public int Meter;
+        public int Hitstun;
+        public int Blockstun;
+        public int JuggleCount;
+        public int ComboHits;
+        public int ComboScale;
+        public int ParryWindow;
+        public int Flags;
+
+        /// <summary>Four integers each character script may use (for example the Ifrit Jambe timer).</summary>
+        public int Script0, Script1, Script2, Script3;
+
+        /// <summary>The command read this frame (step 3), kept for the state machine and for tests.</summary>
+        public Command LastCommand;
+
+        public void AddToHash(ref StateHash h)
+        {
+            h.Add(CharacterId); h.Add(StateId); h.Add(StateFrame);
+            h.Add(PosX); h.Add(PosY); h.Add(VelX); h.Add(VelY); h.Add(FacingRight);
+            h.Add(Health); h.Add(Meter); h.Add(Hitstun); h.Add(Blockstun);
+            h.Add(JuggleCount); h.Add(ComboHits); h.Add(ComboScale); h.Add(ParryWindow); h.Add(Flags);
+            h.Add(Script0); h.Add(Script1); h.Add(Script2); h.Add(Script3);
+            h.Add((int)LastCommand.Kind); h.Add((int)LastCommand.Motion); h.Add((int)LastCommand.Slot);
+            h.Add((int)LastCommand.Strength); h.Add(LastCommand.Direction);
+            h.Add(LastCommand.IsEx); h.Add(LastCommand.IsSimplified);
+        }
+    }
+}

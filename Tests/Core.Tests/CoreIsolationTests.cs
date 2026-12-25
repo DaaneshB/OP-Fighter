@@ -32,9 +32,12 @@ namespace OPFighter.Core.Tests
         [Fact]
         public void Core_never_uses_floating_point()
         {
-            var words = new[] { "float ", "double ", "decimal ", "Math.Sqrt", "Mathf" };
+            // Look at code only: drop // comments so prose like "double tap" doesn't count.
+            var pattern = new System.Text.RegularExpressions.Regex(@"\b(float|double|decimal)\b|Math\.Sqrt|Mathf");
             var offenders = CoreFiles()
-                .Where(f => words.Any(w => File.ReadAllText(f).Contains(w)))
+                .Where(f => File.ReadAllLines(f)
+                    .Select(line => { int c = line.IndexOf("//"); return c >= 0 ? line.Substring(0, c) : line; })
+                    .Any(code => pattern.IsMatch(code)))
                 .ToArray();
             Assert.Empty(offenders);
         }

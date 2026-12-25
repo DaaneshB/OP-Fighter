@@ -11,7 +11,7 @@ Planning docs (source of truth for scope and design):
 | Phase | Status |
 | --- | --- |
 | 0. Foundation | Done |
-| 1. Core loop and input | Not started |
+| 1. Core loop and input | In review |
 | 2. Movement | Not started |
 | 3. Combat basics | Not started |
 | 4. First playable | Not started |
@@ -59,6 +59,23 @@ Claude can't run the Unity editor, so these steps generate Unity's own project f
    `UNITY_PASSWORD` as described in https://game.ci/docs/github/activation, and set
    **Settings > Pages > Source** to **GitHub Actions**.
 
+## Phase 1: what was done
+
+- `Core/Input`: 8-bit `FrameInput` (4 directions, L M H S), numpad conversion relative to facing (left + right cancel),
+  a 60-frame `InputBuffer` with press detection, and `MotionDetector` for QCF, QCB, DP, charge and double QCF.
+  Motions are matched on direction changes, newest first; cardinal steps also accept the neighbouring diagonals.
+  All windows live in `InputWindows` (QCF/QCB 12, DP 14, double QCF 20, charge 40 held + 10 release, button pairs 3).
+- `CommandReader`: one command per frame with priority super, DP, QCF, QCB, charge, then normals. EX = two attack
+  buttons within 3 frames. Simplified controls: S + direction picks one of 4 specials, S + H is the super,
+  S + L + M is the EX version, and motions and normals still work.
+- `Core/Simulation`: `FighterState` (plain struct), `MatchState` (copy with `CopyFrom`/`Clone`, `ComputeHash`), and
+  `Match.Step` with the 10-step frame order. Steps 4 to 9 are placeholders for phases 2, 3 and 5.
+  Global freezes stop the timer but still buffer input. Round timer runs out after 99 seconds.
+- 100 core tests pass, including determinism (3,000 random frames hash the same twice) and save/resume.
+
+Decision: the architecture doc called for one copyable struct; C# 9 structs can't hold fixed arrays without
+`unsafe`, so `MatchState` is a class with an explicit `CopyFrom`. Same effect, tested by the save/resume test.
+
 ## Running the core tests
 
 ```
@@ -69,6 +86,5 @@ Requires the .NET 8 SDK. No Unity install needed.
 
 ## Next step
 
-Phase 1 (core loop and input): `MatchState`, `Match.Step` with the 10-step frame order, the 8-bit frame input,
-the 60-frame input buffer, motion detection (QCF, QCB, DP, charge, double QCF), simplified S + direction commands,
-and state hashing. Write the motion tests first.
+Phase 2 (movement): JSON character loader, data-driven state machine, walk, dash, jump arcs, crouch, pushboxes,
+walls, maximum spread, and facing switch, with a placeholder fighter. Write jump-arc and wall tests first.
