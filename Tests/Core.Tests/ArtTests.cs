@@ -89,5 +89,45 @@ namespace OPFighter.Core.Tests
             Assert.Contains(problems, p => p.Contains("'stand_light' lasts 4 frames"));
             Assert.Contains(problems, p => p.Contains("move 'fireball' has no animation"));
         }
+        // ---------- Stages ----------
+
+        private static StageArt Marineford() => StageArt.FromJson(File.ReadAllText(Path.Combine(
+            TestData.DataDir(), "..", "Art", "stages", "marineford", "stage.json")));
+
+        [Fact]
+        public void Marineford_layers_cover_the_whole_camera_travel()
+        {
+            var s = Marineford();
+            Assert.Empty(s.CheckCoverage());
+            Assert.Contains(s.Layers, l => l.Parallax == 0);
+            Assert.Contains(s.Layers, l => l.Parallax == 100);
+            Assert.Contains(s.Layers, l => l.Frames > 1); // something moves in the background
+        }
+
+        [Fact]
+        public void Parallax_moves_far_layers_less_than_near_ones()
+        {
+            var far = new StageLayer { Width = 420, Height = 10, Parallax = 15 };
+            var floor = new StageLayer { Width = 576, Height = 10, Parallax = 100 };
+            Assert.Equal(384 / 2 - 420 / 2, far.ScreenLeft(0, 384));
+            Assert.Equal(-15, far.ScreenLeft(100, 384) - far.ScreenLeft(0, 384)); // 100 px of camera, 15 px of layer
+            Assert.Equal(-100, floor.ScreenLeft(100, 384) - floor.ScreenLeft(0, 384));
+            // At the stage edge the floor's edge lines up with the screen edge.
+            Assert.Equal(0, floor.ScreenLeft(-(GameConstants.StageHalfWidthPx - 192), 384));
+        }
+
+        [Fact]
+        public void Layer_animation_follows_the_game_frame()
+        {
+            var l = new StageLayer { Width = 400, Height = 10, Parallax = 10, Frames = 4, FrameDuration = 12 };
+            Assert.Equal(new[] { 0, 0, 1, 3, 0 }, new[] { l.FrameAt(0), l.FrameAt(11), l.FrameAt(12), l.FrameAt(47), l.FrameAt(48) });
+        }
+
+        [Fact]
+        public void A_narrow_layer_is_reported()
+        {
+            var s = StageArt.FromJson(@"{ ""id"": ""x"", ""layers"": [ { ""image"": ""floor"", ""w"": 400, ""h"": 20, ""parallax"": 100 } ] }");
+            Assert.Contains("at least 576", Assert.Single(s.CheckCoverage()));
+        }
     }
 }

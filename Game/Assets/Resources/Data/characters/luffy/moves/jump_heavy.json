@@ -1,0 +1,6 @@
+{
+  "id": "jump_heavy", "name": "Gum-Gum Spear", "input": "jH", "totalFrames": 32,
+  "hits": [
+    {"active": [10, 15], "box": {"x": 12, "y": 4, "w": 72, "h": 20}, "damage": 90, "hitstun": 19, "blockstun": 15, "hitstop": 12, "knockback": 350, "guard": "overhead"}
+  ]
+}

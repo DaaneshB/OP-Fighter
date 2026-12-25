@@ -1,0 +1,11 @@
+{
+  "id": "marineford", "name": "Marineford",
+  "layers": [
+    {"image": "sky", "w": 384, "h": 150, "parallax": 0, "top": 0},
+    {"image": "bay", "w": 420, "h": 40, "parallax": 15, "top": 104, "frames": 4, "frameDuration": 12},
+    {"image": "fortress", "w": 459, "h": 120, "parallax": 35, "top": 62},
+    {"image": "plaza_wall", "w": 526, "h": 40, "parallax": 70, "top": 154},
+    {"image": "plaza_floor", "w": 576, "h": 28, "parallax": 100, "top": 188},
+    {"image": "foreground", "w": 641, "h": 14, "parallax": 130, "top": 202, "foreground": true}
+  ]
+}

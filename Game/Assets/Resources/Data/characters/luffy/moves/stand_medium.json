@@ -1,0 +1,9 @@
+{
+  "id": "stand_medium", "name": "Stretch Jab", "input": "5M", "totalFrames": 30, "cancel": "special",
+  "hits": [
+    {"active": [9, 11], "box": {"x": 20, "y": 54, "w": 66, "h": 12}, "damage": 60, "hitstun": 17, "blockstun": 13, "hitstop": 10, "knockback": 350, "guard": "mid"}
+  ],
+  "hurtboxes": [
+    {"frames": [8, 22], "x": 10, "y": 52, "w": 76, "h": 14}
+  ]
+}

@@ -59,6 +59,7 @@ namespace OPFighter.Core.Simulation
                 int s = d.FindSpecial(cmd, ex);
                 if (s >= 0)
                 {
+                    ex = ex && d.Moves[s].ExOf != null; // a special with no EX version costs nothing extra
                     int flags = (ex ? FighterState.FlagEx : 0) | (cmd.IsSimplified ? FighterState.FlagSimplified : 0);
                     Meter.Add(ref f, ex ? -Meter.ExCost : Meter.SpecialStart);
                     StartMove(ref f, s, d, flags);

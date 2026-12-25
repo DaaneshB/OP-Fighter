@@ -1,0 +1,16 @@
+{
+  "id": "gatling_ex", "name": "Gear Second: Gum-Gum Gatling", "type": "special", "exOf": "gatling", "totalFrames": 48,
+  "moveX": [{"frames": [3, 12], "speed": 380}],
+  "hits": [
+    {"active": [6, 7], "box": {"x": 16, "y": 40, "w": 52, "h": 30}, "damage": 16, "chip": 3, "hitstun": 18, "blockstun": 12, "hitstop": 4, "knockback": 60, "guard": "mid"},
+    {"active": [9, 10], "box": {"x": 16, "y": 40, "w": 52, "h": 30}, "damage": 16, "chip": 3, "hitstun": 18, "blockstun": 12, "hitstop": 4, "knockback": 60, "guard": "mid"},
+    {"active": [12, 13], "box": {"x": 16, "y": 40, "w": 52, "h": 30}, "damage": 16, "chip": 3, "hitstun": 18, "blockstun": 12, "hitstop": 4, "knockback": 60, "guard": "mid"},
+    {"active": [15, 16], "box": {"x": 16, "y": 40, "w": 52, "h": 30}, "damage": 16, "chip": 3, "hitstun": 18, "blockstun": 12, "hitstop": 4, "knockback": 60, "guard": "mid"},
+    {"active": [18, 19], "box": {"x": 16, "y": 40, "w": 52, "h": 30}, "damage": 16, "chip": 3, "hitstun": 18, "blockstun": 12, "hitstop": 4, "knockback": 60, "guard": "mid"},
+    {"active": [21, 22], "box": {"x": 16, "y": 40, "w": 52, "h": 30}, "damage": 16, "chip": 3, "hitstun": 18, "blockstun": 12, "hitstop": 4, "knockback": 60, "guard": "mid"},
+    {"active": [25, 27], "box": {"x": 16, "y": 36, "w": 56, "h": 34}, "damage": 50, "chip": 5, "hitstun": 26, "blockstun": 14, "hitstop": 12, "knockback": 500, "guard": "mid", "knockdown": true}
+  ],
+  "hurtboxes": [
+    {"frames": [5, 28], "x": 10, "y": 38, "w": 56, "h": 34}
+  ]
+}

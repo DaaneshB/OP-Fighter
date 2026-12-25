@@ -1,0 +1,9 @@
+{
+  "id": "gigant_bazooka", "name": "Gigant Bazooka", "type": "super", "totalFrames": 72, "superFlash": 40, "invulnerable": [1, 16],
+  "hits": [
+    {"active": [16, 20], "box": {"x": 20, "y": 18, "w": 96, "h": 84}, "damage": 300, "chip": 20, "hitstun": 40, "blockstun": 24, "hitstop": 18, "knockback": 800, "guard": "mid", "knockdown": true}
+  ],
+  "hurtboxes": [
+    {"frames": [17, 40], "x": 10, "y": 18, "w": 104, "h": 84}
+  ]
+}

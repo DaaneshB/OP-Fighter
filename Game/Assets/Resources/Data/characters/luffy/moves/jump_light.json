@@ -1,0 +1,6 @@
+{
+  "id": "jump_light", "name": "Jumping Knee", "input": "jL", "totalFrames": 20,
+  "hits": [
+    {"active": [4, 9], "box": {"x": 8, "y": 14, "w": 26, "h": 16}, "damage": 35, "hitstun": 13, "blockstun": 10, "hitstop": 8, "knockback": 200, "guard": "overhead"}
+  ]
+}

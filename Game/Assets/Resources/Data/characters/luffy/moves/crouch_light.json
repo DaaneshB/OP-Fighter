@@ -1,0 +1,9 @@
+{
+  "id": "crouch_light", "name": "Crouching Jab", "input": "2L", "totalFrames": 12, "cancel": "special",
+  "hits": [
+    {"active": [4, 5], "box": {"x": 16, "y": 26, "w": 30, "h": 10}, "damage": 25, "hitstun": 11, "blockstun": 9, "hitstop": 8, "knockback": 250, "guard": "mid"}
+  ],
+  "hurtboxes": [
+    {"frames": [3, 7], "x": 10, "y": 24, "w": 28, "h": 12}
+  ]
+}

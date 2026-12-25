@@ -1,0 +1,10 @@
+{
+  "id": "pistol_ex", "name": "Gear Second: Gum-Gum Pistol", "type": "special", "exOf": "pistol_m", "totalFrames": 40,
+  "hits": [
+    {"active": [8, 9], "box": {"x": 20, "y": 52, "w": 134, "h": 14}, "damage": 50, "chip": 6, "hitstun": 18, "blockstun": 14, "hitstop": 8, "knockback": 150, "guard": "mid"},
+    {"active": [13, 15], "box": {"x": 20, "y": 52, "w": 134, "h": 14}, "damage": 50, "chip": 6, "hitstun": 22, "blockstun": 16, "hitstop": 12, "knockback": 500, "guard": "mid"}
+  ],
+  "hurtboxes": [
+    {"frames": [7, 22], "x": 10, "y": 50, "w": 140, "h": 16}
+  ]
+}

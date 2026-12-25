@@ -1,0 +1,9 @@
+{
+  "id": "rocket", "name": "Gum-Gum Rocket", "type": "special", "motion": "dp", "slot": "down", "totalFrames": 48, "invulnerable": [1, 5],
+  "hits": [
+    {"active": [4, 10], "box": {"x": 6, "y": 24, "w": 34, "h": 92}, "damage": 110, "chip": 10, "hitstun": 30, "blockstun": 18, "hitstop": 12, "knockback": 150, "guard": "mid", "launch": 1150}
+  ],
+  "hurtboxes": [
+    {"frames": [7, 32], "x": 4, "y": 24, "w": 32, "h": 92}
+  ]
+}

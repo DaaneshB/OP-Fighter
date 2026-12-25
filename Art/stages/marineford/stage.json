@@ -1,0 +1,39 @@
+{
+  "id": "marineford",
+  "name": "Marineford",
+  "layers": [
+    {
+      "image": "sky.png",
+      "parallax": 0,
+      "top": 0
+    },
+    {
+      "image": "bay.png",
+      "parallax": 15,
+      "top": 104,
+      "frames": 4,
+      "frameDuration": 12
+    },
+    {
+      "image": "fortress.png",
+      "parallax": 35,
+      "top": 62
+    },
+    {
+      "image": "plaza_wall.png",
+      "parallax": 70,
+      "top": 154
+    },
+    {
+      "image": "plaza_floor.png",
+      "parallax": 100,
+      "top": 188
+    },
+    {
+      "image": "foreground.png",
+      "parallax": 130,
+      "top": 202,
+      "foreground": true
+    }
+  ]
+}

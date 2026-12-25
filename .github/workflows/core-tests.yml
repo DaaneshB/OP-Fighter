@@ -25,3 +25,5 @@ jobs:
           pip install pillow pytest
           python -m pytest -q tools/art/tests
           for c in Game/Assets/Resources/Art/characters/*/; do python tools/art/opf_art.py check "$(basename "$c")"; done
+          for s in Art/stages/*/; do python tools/art/opf_art.py stage "$(basename "$s")"; done
+          git diff --exit-code -- Game/Assets/Resources/Art # the built stage files must match what is committed
