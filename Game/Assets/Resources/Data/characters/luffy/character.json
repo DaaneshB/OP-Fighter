@@ -1,0 +1,57 @@
+{
+  "id": "luffy",
+  "name": "Monkey D. Luffy",
+  "health": 1000,
+  "walk": {
+    "forward": 320,
+    "back": 250
+  },
+  "dash": {
+    "forward": {
+      "frames": 18,
+      "moveFrames": 13,
+      "speed": 700
+    },
+    "back": {
+      "frames": 24,
+      "moveFrames": 14,
+      "speed": 560
+    }
+  },
+  "jump": {
+    "startup": 4,
+    "velocity": 1320,
+    "gravity": 75,
+    "forwardSpeed": 360,
+    "backSpeed": 300,
+    "landing": 3
+  },
+  "pushbox": {
+    "width": 40,
+    "height": 84,
+    "crouchHeight": 58,
+    "airBottom": 24,
+    "airHeight": 50
+  },
+  "hurtboxes": {
+    "stand": {
+      "x": -15,
+      "y": 0,
+      "w": 30,
+      "h": 86
+    },
+    "crouch": {
+      "x": -16,
+      "y": 0,
+      "w": 32,
+      "h": 58
+    },
+    "air": {
+      "x": -14,
+      "y": 20,
+      "w": 28,
+      "h": 58
+    }
+  },
+  "knockdownFrames": 40
+}

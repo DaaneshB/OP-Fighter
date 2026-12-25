@@ -1,0 +1,11 @@
+{
+  "id": "whip_ex", "name": "Gear Second: Gum-Gum Whip", "type": "special", "exOf": "whip", "totalFrames": 40,
+  "moveX": [{"frames": [3, 9], "speed": 400}],
+  "hits": [
+    {"active": [8, 11], "box": {"x": 16, "y": 0, "w": 96, "h": 14}, "damage": 90, "chip": 8, "hitstun": 22, "blockstun": 15, "hitstop": 12, "knockback": 400, "guard": "low", "knockdown": true}
+  ],
+  "hurtboxes": [
+    {"frames": [1, 40], "x": -16, "y": 0, "w": 32, "h": 52},
+    {"frames": [7, 22], "x": 10, "y": 0, "w": 104, "h": 16}
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "rocket_ex", "name": "Gear Second: Gum-Gum Rocket", "type": "special", "exOf": "rocket", "totalFrames": 50, "invulnerable": [1, 9],
+  "hits": [
+    {"active": [4, 6], "box": {"x": 6, "y": 24, "w": 34, "h": 92}, "damage": 60, "chip": 6, "hitstun": 30, "blockstun": 18, "hitstop": 8, "knockback": 100, "guard": "mid", "launch": 800},
+    {"active": [9, 13], "box": {"x": 6, "y": 40, "w": 36, "h": 96}, "damage": 70, "chip": 6, "hitstun": 30, "blockstun": 18, "hitstop": 12, "knockback": 150, "guard": "mid", "launch": 1250}
+  ],
+  "hurtboxes": [
+    {"frames": [10, 34], "x": 4, "y": 24, "w": 32, "h": 96}
+  ]
+}

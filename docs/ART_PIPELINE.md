@@ -17,8 +17,8 @@ purpose, so source frames are not imported into the build.
 
 ## Drawing rules
 
-- **Size.** The screen is 384x216. A standing fighter is about 80 to 90 px tall (the placeholder pushbox is 80).
-  Draw at 1x, never scaled up.
+- **Size.** The screen is 384x216. The requirements ask for fighters about 100 to 120 px tall; the stand-ins are
+  about 85 and Luffy's boxes are set for that, so they get scaled to match when his real art arrives. Draw at 1x.
 - **Facing right.** Draw every frame facing right. The game mirrors it for the other side.
 - **Foot anchor.** Put one pure magenta pixel (`#FF00FF`) where the fighter's feet meet the floor, centred
   between the feet when standing. The tool reads it and erases it. Keep it in the same spot on the body between
@@ -69,6 +69,48 @@ durations in ms become game frames at 60 fps; `anims.json` can override them.
 The preview is how to line art and boxes up. Blue is the hurtbox, red the active hitbox, yellow the foot anchor.
 If a fist is drawn past the red box, either redraw it or move the box in the move file. Changing a box changes
 the game, so it goes with a test.
+
+## Stages
+
+Stage art lives in `Art/stages/<id>/`: one PNG per layer plus `stage.json` listing them back to front.
+
+```json
+{ "id": "marineford", "name": "Marineford", "layers": [
+  { "image": "sky.png", "parallax": 0, "top": 0 },
+  { "image": "bay.png", "parallax": 15, "top": 104, "frames": 4, "frameDuration": 12 },
+  { "image": "plaza_floor.png", "parallax": 100, "top": 188 },
+  { "image": "foreground.png", "parallax": 130, "top": 202, "foreground": true } ] }
+```
+
+- **parallax** is how far the layer moves per 100 px of camera: 0 for the sky, 100 for the floor the fighters
+  stand on, above 100 for a foreground layer drawn over the fighters (keep those low on the screen).
+- **top** is the screen row of the layer's top edge. The fighters' feet are on row 192 (24 px above the bottom).
+- **Width.** The camera travels 96 px each way, so a layer must be at least `384 + 1.92 × parallax` px wide:
+  384 for the sky, 413 at 15, 576 for the floor. The build reports layers that are too narrow.
+- **Animation.** Put the frames side by side in one PNG and set `frames` and `frameDuration` (game frames each).
+  The water, flags or crowd then move in step with the match clock.
+- Same hard-pixel rule as characters: alpha 0 or 255. No colour limit.
+
+For Marineford (requirement P4: the plaza, the fortress and the bay, a screen and a half wide), the placeholder
+has 6 layers: sky, bay (animated), fortress, plaza wall, plaza floor and a foreground chain. Replace any of them
+with the same file name, or change `stage.json`, then run:
+
+```
+python tools/art/opf_art.py stage marineford            # build into Resources/Art/stages/marineford/ and check
+python tools/art/opf_art.py stage marineford --standin  # redraw the placeholder layers first
+```
+
+## Effects and sounds
+
+Effects come from frame events (`Core/Presentation/FrameEvents.cs`), which compare each frame with the one before:
+hit (light, medium or heavy, at the point where the boxes overlap), block, parry, throw, super flash, KO and the
+start of each round. `Scripts/EffectsView.cs` draws them as simple pixel shapes: hit sparks, block shards, a
+parry ring and blue flash, throw dust, the super background with speed lines, a white flash on KO, and screen
+shake on medium and heavy hits and on KO. Sprite effects can replace the shapes later without touching the game.
+
+Sounds: put a clip named after its cue in `Game/Assets/Resources/Audio/` (`.wav` or `.ogg`) and it plays:
+`hit_light`, `hit_medium`, `hit_heavy`, `block`, `parry`, `throw`, `super`, `ko`, `fight`. A missing clip is
+skipped, so they can be added one at a time. Requirement P9: free-license sound effects only, no voice clips.
 
 ## In the game
 

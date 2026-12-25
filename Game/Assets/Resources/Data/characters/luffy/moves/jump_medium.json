@@ -1,0 +1,6 @@
+{
+  "id": "jump_medium", "name": "Stretch Stomp", "input": "jM", "totalFrames": 28,
+  "hits": [
+    {"active": [8, 13], "box": {"x": 10, "y": -6, "w": 52, "h": 18}, "damage": 60, "hitstun": 17, "blockstun": 13, "hitstop": 10, "knockback": 300, "guard": "overhead"}
+  ]
+}

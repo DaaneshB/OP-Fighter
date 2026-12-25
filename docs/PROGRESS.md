@@ -228,6 +228,31 @@ Built before Luffy's art exists, so the art can drop straight in. Details in [AR
 Not done: Luffy's real art (waiting on DB's reference and sheets), palette swaps (phase 12), hit sparks and
 effects.
 
+## Phase 8: Luffy and Marineford (stand-in art)
+
+- Luffy (`Resources/Data/characters/luffy/`, 21 moves, health 1000), from the requirements move table:
+  normals with rubber-limb reach (5M, 5H, 2M, jM, jH reach far, recover slowly, and leave the stretched limb as a
+  hurtbox until it snaps back), Gum-Gum Pistol in L, M and H ranges (QCF, S+forward), Gatling (QCB, S+back, 5 hits
+  ending in a knockdown), Rocket (DP, S+down, invulnerable frames 1-5, launches), Whip (charge, S+neutral, low
+  knockdown), a Gear Second EX form of each (one EX Pistol for all three strengths), and the Gigant Bazooka super
+  (QCF QCF+S or S+H, 300 damage, invulnerable 1-16). Frame data and damage are first drafts for DB to play-test.
+- Engine: EX lookup finds the EX of any strength of the same special; a special without an EX version no longer
+  takes 50 meter when pressed with two buttons.
+- Luffy has stand-in mannequin sprites timed from his moves. The roster's Luffy slot now uses his own data.
+- Marineford stage system: `Core/Art/StageArt.cs` (layers with integer parallax, animation frames on the match
+  clock, coverage check), `Scripts/StageView.cs` (draws back layers, then fighters, then foreground layers; the
+  old plain stage if the art is missing), `Stage.Blit`. `opf_art.py stage` builds layers and checks widths and
+  alpha; `--standin` draws 6 placeholder layers (sky, animated bay, fortress, plaza wall, floor, foreground chain).
+- Hit effects and sound hooks (requirement P7): `FrameEvents` (Core) turns the difference between two frames into
+  hit, block, parry, throw, super, KO and round-start events with contact points, so effects only read the game.
+  `EffectsView` draws sparks sized by hit weight, block shards, the parry ring and flash, throw dust, the super
+  background, the KO flash and screen shake (world only, not the HUD). `SoundHooks` plays `Resources/Audio/<cue>`
+  when a clip exists; none are included yet.
+- Tests: 236 core tests (14 Luffy, 4 stage, 6 events) and 9 Python tool tests.
+
+Not done: Rocket stays on the ground (it launches, but Luffy does not rise with it; a rising move needs vertical
+move steps, worth adding with Sanji's Sky Walk), alternate palette for mirror matches (P2 tint for now), the sound clips themselves, sprite-based effects.
+
 ## Running the core tests
 
 ```
@@ -238,13 +263,13 @@ Requires the .NET 8 SDK. No Unity install needed.
 
 ## Open items for DB
 
-1. Add repository secrets `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD` (https://game.ci/docs/github/activation).
-2. Settings > Pages > Source: GitHub Actions.
-3. Then run the WebGL workflow (it runs on pushes to main, or by hand from the Actions tab). It builds, runs the
-   browser smoke test and publishes to Pages. Phase 4 is done once that passes and DB has played it.
+1. Done 2026-12-25: Unity secrets added, and the WebGL build plus browser smoke test pass on main.
+2. Play the browser build (GitHub Pages, if Settings > Pages > Source is GitHub Actions) or press Play in Unity,
+   and send a yes or a list of fixes.
+3. Open each phase's PR straight into main (the stacked PRs 2-8 merged into each other and needed PR 9).
 
 ## Next step
 
-Luffy's art: DB's approved reference sprite and first sheets (idle, walk, 5L) go in `Art/characters/luffy/`
-following ART_PIPELINE.md, then `opf_art.py build luffy`. Then phase 8 (Luffy's full moveset). Opening the
-project in Unity to check phases 4 to 7 is still the top open item.
+DB play-tests Luffy on Marineford (browser build or Unity) and sends tuning notes. Art drops in whenever it is
+ready (ART_PIPELINE.md). Then phase 9 (Zoro: sword hitboxes, wrap-around dash). Effects and sound hooks, the URP
+switch and a Windows CI build can fill any session that waits on art.

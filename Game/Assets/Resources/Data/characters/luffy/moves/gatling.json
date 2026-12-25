@@ -1,0 +1,14 @@
+{
+  "id": "gatling", "name": "Gum-Gum Gatling", "type": "special", "motion": "qcb", "slot": "back", "totalFrames": 46,
+  "moveX": [{"frames": [4, 10], "speed": 250}],
+  "hits": [
+    {"active": [8, 9], "box": {"x": 16, "y": 40, "w": 44, "h": 30}, "damage": 18, "chip": 3, "hitstun": 18, "blockstun": 12, "hitstop": 4, "knockback": 60, "guard": "mid"},
+    {"active": [11, 12], "box": {"x": 16, "y": 40, "w": 44, "h": 30}, "damage": 18, "chip": 3, "hitstun": 18, "blockstun": 12, "hitstop": 4, "knockback": 60, "guard": "mid"},
+    {"active": [14, 15], "box": {"x": 16, "y": 40, "w": 44, "h": 30}, "damage": 18, "chip": 3, "hitstun": 18, "blockstun": 12, "hitstop": 4, "knockback": 60, "guard": "mid"},
+    {"active": [17, 18], "box": {"x": 16, "y": 40, "w": 44, "h": 30}, "damage": 18, "chip": 3, "hitstun": 18, "blockstun": 12, "hitstop": 4, "knockback": 60, "guard": "mid"},
+    {"active": [21, 23], "box": {"x": 16, "y": 36, "w": 50, "h": 34}, "damage": 50, "chip": 5, "hitstun": 24, "blockstun": 14, "hitstop": 12, "knockback": 450, "guard": "mid", "knockdown": true}
+  ],
+  "hurtboxes": [
+    {"frames": [7, 24], "x": 10, "y": 38, "w": 48, "h": 34}
+  ]
+}

@@ -78,9 +78,19 @@ namespace OPFighter.Core.Data
                 if (m.Strength == Input.Strength.None && any < 0) any = i;
             }
             if (any < 0 || !ex) return any;
+            // The EX version of this exact move, else the EX of any strength of the same special
+            // (Luffy has one EX Pistol for Pistol L, M and H).
             for (int i = 0; i < Moves.Count; i++) if (Moves[i].ExOf == Moves[any].Id) return i;
+            for (int i = 0; i < Moves.Count; i++)
+            {
+                if (Moves[i].ExOf == null) continue;
+                int b = FindById(Moves[i].ExOf);
+                if (b >= 0 && SameSpecial(Moves[b], Moves[any])) return i;
+            }
             return any;
         }
+
+        private static bool SameSpecial(MoveData a, MoveData b) => a.Motion == b.Motion && a.Slot == b.Slot;
 
         public int FindSuper()
         {

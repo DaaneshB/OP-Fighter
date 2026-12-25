@@ -18,6 +18,9 @@ namespace OPFighter.Game
 
         private float _scale = 1f, _offX, _offY;
 
+        /// <summary>Screen shake for this frame, in native pixels; moves the world, not the HUD.</summary>
+        public int ShakeX, ShakeY;
+
         /// <summary>Camera centre in game pixels.</summary>
         public int CameraX { get; private set; }
 
@@ -46,8 +49,8 @@ namespace OPFighter.Game
         /// <summary>Fills a rectangle in world pixels (x right, y up from the floor).</summary>
         public void Fill(int x, int y, int w, int h, Color c)
         {
-            int sx = x - CameraX + W / 2;
-            int sy = H - FloorFromBottom - (y + h);
+            int sx = x - CameraX + W / 2 + ShakeX;
+            int sy = H - FloorFromBottom - (y + h) + ShakeY;
             ScreenFill(sx, sy, w, h, c);
         }
 
@@ -66,24 +69,31 @@ namespace OPFighter.Game
         public void Sprite(Texture2D sheet, SpriteFrame cell, int footX, int footY, bool facingRight, Color tint)
         {
             // The anchor pixel sits in the column at footX and the row just above the floor line at footY.
-            int ax = footX - CameraX + W / 2;
-            int ay = H - FloorFromBottom - footY - 1;
+            int ax = footX - CameraX + W / 2 + ShakeX;
+            int ay = H - FloorFromBottom - footY - 1 + ShakeY;
             int left = facingRight ? ax - cell.AnchorX : ax - (cell.W - 1 - cell.AnchorX);
-            int top = ay - cell.AnchorY;
+            Blit(sheet, cell.X, cell.Y, cell.W, cell.H, left, ay - cell.AnchorY, !facingRight, tint);
+        }
 
-            // Clip on screen, then move the matching cell edges (swapped when mirrored).
-            int cl = Mathf.Max(0, -left), cr = Mathf.Max(0, left + cell.W - W);
-            int ct = Mathf.Max(0, -top), cb = Mathf.Max(0, top + cell.H - H);
-            int w = cell.W - cl - cr, h = cell.H - ct - cb;
-            if (w <= 0 || h <= 0) return;
-            int srcLeft = facingRight ? cl : cr;
+        /// <summary>
+        /// Draws the sheet rectangle (srcX, srcY, w, h; pixels, origin top-left) with its top-left at native screen
+        /// pixel (left, top), optionally mirrored, clipped to the native frame.
+        /// </summary>
+        public void Blit(Texture2D sheet, int srcX, int srcY, int w, int h, int left, int top, bool mirror, Color tint)
+        {
+            // Clip on screen, then trim the matching edges of the source (swapped when mirrored).
+            int cl = Mathf.Max(0, -left), cr = Mathf.Max(0, left + w - W);
+            int ct = Mathf.Max(0, -top), cb = Mathf.Max(0, top + h - H);
+            int vw = w - cl - cr, vh = h - ct - cb;
+            if (vw <= 0 || vh <= 0) return;
+            int srcLeft = mirror ? cr : cl;
 
             float sw = sheet.width, sh = sheet.height;
-            float u = (cell.X + srcLeft) / sw, uw = w / sw;
-            float v = (sh - (cell.Y + cell.H - cb)) / sh, vh = h / sh; // texture v runs bottom-up
-            var uv = facingRight ? new Rect(u, v, uw, vh) : new Rect(u + uw, v, -uw, vh);
+            float u = (srcX + srcLeft) / sw, uw = vw / sw;
+            float v = (sh - (srcY + h - cb)) / sh, vhh = vh / sh; // texture v runs bottom-up
+            var uv = mirror ? new Rect(u + uw, v, -uw, vhh) : new Rect(u, v, uw, vhh);
             GUI.color = tint;
-            GUI.DrawTextureWithTexCoords(ToScreen(left + cl, top + ct, w, h), sheet, uv, true);
+            GUI.DrawTextureWithTexCoords(ToScreen(left + cl, top + ct, vw, vh), sheet, uv, true);
             GUI.color = Color.white;
         }
 

@@ -108,3 +108,25 @@ def test_shipped_placeholder_passes_check():
         sprites = json.load(fh)
     sheet = Image.open(os.path.join(out, "sheet.png")).convert("RGBA")
     assert opf_art.check("placeholder", sheet, sprites) == []
+
+
+def test_needed_width_covers_camera_travel():
+    assert opf_art.needed_width(0) == 384
+    assert opf_art.needed_width(100) == 576  # the floor spans the whole stage
+
+
+def test_stage_build_flags_narrow_layers(tmp_path, monkeypatch):
+    src, out = tmp_path / "src", tmp_path / "out"
+    src.mkdir()
+    Image.new("RGBA", (400, 20), (90, 90, 90, 255)).save(src / "floor.png")
+    Image.new("RGBA", (420 * 2, 20), (90, 90, 200, 255)).save(src / "sea.png")
+    (src / "stage.json").write_text(json.dumps({"id": "t", "layers": [
+        {"image": "floor.png", "parallax": 100, "top": 190},
+        {"image": "sea.png", "parallax": 15, "top": 100, "frames": 2, "frameDuration": 10}]}))
+    monkeypatch.setattr(opf_art, "stage_art_dir", lambda s: str(src))
+    monkeypatch.setattr(opf_art, "stage_out_dir", lambda s: str(out))
+    dest, spec, problems = opf_art.build_stage("t")
+    assert len(problems) == 1 and "floor.png" in problems[0] and "576" in problems[0]
+    sea = spec["layers"][1]
+    assert (sea["w"], sea["frames"], sea["frameDuration"]) == (420, 2, 10)
+    assert json.loads((out / "stage.json").read_text())["layers"][0]["image"] == "floor"

@@ -1,0 +1,9 @@
+{
+  "id": "pistol_h", "name": "Gum-Gum Pistol (H)", "type": "special", "motion": "qcf", "slot": "forward", "strength": "H", "totalFrames": 50,
+  "hits": [
+    {"active": [14, 16], "box": {"x": 20, "y": 52, "w": 134, "h": 14}, "damage": 90, "chip": 8, "hitstun": 20, "blockstun": 15, "hitstop": 11, "knockback": 450, "guard": "mid"}
+  ],
+  "hurtboxes": [
+    {"frames": [13, 28], "x": 10, "y": 50, "w": 140, "h": 16}
+  ]
+}

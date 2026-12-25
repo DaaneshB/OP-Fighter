@@ -14,6 +14,7 @@ Commands (run with --help for options):
   check    check built sprites against the palette rules and the character's move timings
   preview  draw a move's frames with its hurtboxes and hitboxes over them
   standin  draw stand-in mannequin frames for a character, timed from its move data
+  stage    build a stage's parallax layers (--standin draws placeholder Marineford layers first)
 """
 import argparse
 import hashlib
@@ -549,6 +550,164 @@ def make_standin(char):
     return base
 
 
+# -------------------------------------------------------------------------------------------------------- stages
+
+SCREEN_W, SCREEN_H, FLOOR_ROW = 384, 216, 216 - 24
+STAGE_HALF = 288
+
+
+def stage_art_dir(stage):
+    return os.path.join(ROOT, "Art", "stages", stage)
+
+
+def stage_out_dir(stage):
+    return os.path.join(ROOT, "Game", "Assets", "Resources", "Art", "stages", stage)
+
+
+def needed_width(parallax):
+    """Layer width that covers the camera's whole travel at this parallax (in hundredths)."""
+    travel = STAGE_HALF - SCREEN_W // 2
+    return SCREEN_W + 2 * travel * parallax // 100
+
+
+def build_stage(stage):
+    """Art/stages/<id>/stage.json + layer PNGs -> Resources/Art/stages/<id>/. Returns (dest, spec, problems)."""
+    src = stage_art_dir(stage)
+    with open(os.path.join(src, "stage.json")) as fh:
+        spec = json.load(fh)
+    dest = stage_out_dir(stage)
+    os.makedirs(dest, exist_ok=True)
+    out = {"id": spec.get("id", stage), "name": spec.get("name", stage), "layers": []}
+    problems = []
+    for layer in spec["layers"]:
+        img = Image.open(os.path.join(src, layer["image"])).convert("RGBA")
+        frames = int(layer.get("frames", 1))
+        if img.size[0] % frames:
+            problems.append(f"{layer['image']}: width {img.size[0]} does not split into {frames} frames")
+        w, h = img.size[0] // frames, img.size[1]
+        par = int(layer["parallax"])
+        if w < needed_width(par):
+            problems.append(f"{layer['image']}: {w} px wide, parallax {par} needs at least {needed_width(par)}")
+        raw = img.tobytes()
+        if any(raw[i] not in (0, 255) for i in range(3, len(raw), 4)):
+            problems.append(f"{layer['image']}: semi-transparent pixels (alpha must be 0 or 255)")
+        name = os.path.splitext(layer["image"])[0]
+        img.save(os.path.join(dest, name + ".png"))
+        entry = {"image": name, "w": w, "h": h, "parallax": par, "top": int(layer.get("top", 0))}
+        if frames > 1:
+            entry.update(frames=frames, frameDuration=int(layer.get("frameDuration", 8)))
+        if layer.get("foreground"):
+            entry["foreground"] = True
+        out["layers"].append(entry)
+    with open(os.path.join(dest, "stage.json"), "w") as fh:
+        fh.write("{\n" + f'  "id": {json.dumps(out["id"])}, "name": {json.dumps(out["name"])},\n  "layers": [\n')
+        fh.write(",\n".join("    " + json.dumps(l) for l in out["layers"]) + "\n  ]\n}\n")
+    return dest, out, problems
+
+
+def make_standin_stage(stage="marineford"):
+    """Placeholder Marineford layers: sky, bay with moving water, fortress, plaza wall, plaza floor, foreground."""
+    src = stage_art_dir(stage)
+    os.makedirs(src, exist_ok=True)
+    layers = []
+
+    def save(name, img, parallax, top, **kw):
+        img.save(os.path.join(src, name + ".png"))
+        layers.append({"image": name + ".png", "parallax": parallax, "top": top, **kw})
+
+    # Sky: hard colour bands and a few blocky clouds.
+    sky = Image.new("RGBA", (SCREEN_W, 150), (0, 0, 0, 255))
+    d = ImageDraw.Draw(sky)
+    for i, c in enumerate([(92, 148, 214), (112, 166, 224), (136, 184, 232), (164, 204, 238), (190, 220, 242)]):
+        d.rectangle((0, i * 30, SCREEN_W, i * 30 + 29), fill=c + (255,))
+    for cx, cy, cw in [(40, 22, 46), (150, 40, 30), (260, 16, 58), (330, 52, 26)]:
+        d.rectangle((cx, cy, cx + cw, cy + 7), fill=(244, 248, 252, 255))
+        d.rectangle((cx + 8, cy - 5, cx + cw - 10, cy), fill=(244, 248, 252, 255))
+    save("sky", sky, 0, 0)
+
+    # Bay: sea with 4 frames of moving wave lines and distant ship silhouettes.
+    bw = needed_width(15) + 8
+    bay = Image.new("RGBA", (bw * 4, 40), (0, 0, 0, 0))
+    for f in range(4):
+        d = ImageDraw.Draw(bay)
+        x0 = f * bw
+        d.rectangle((x0, 10, x0 + bw - 1, 39), fill=(40, 92, 150, 255))
+        for row in range(14, 40, 6):
+            for x in range(0, bw, 16):
+                xx = x0 + (x + f * 4 + row * 3) % bw
+                d.line((xx, row, min(xx + 6, x0 + bw - 1), row), fill=(96, 150, 200, 255))
+        for sx in (60, 210, 330):
+            d.polygon([(x0 + sx, 10), (x0 + sx + 30, 10), (x0 + sx + 26, 14), (x0 + sx + 4, 14)], fill=(52, 60, 76, 255))
+            d.rectangle((x0 + sx + 13, 0, x0 + sx + 15, 9), fill=(52, 60, 76, 255))
+            d.rectangle((x0 + sx + 6, 2, x0 + sx + 12, 8), fill=(220, 224, 230, 255))
+    save("bay", bay, 15, 104, frames=4, frameDuration=12)
+
+    # Fortress: a pale stone wall with towers and window slits, the headquarters behind the plaza.
+    fw = needed_width(35) + 8
+    fort = Image.new("RGBA", (fw, 120), (0, 0, 0, 0))
+    d = ImageDraw.Draw(fort)
+    stone, shade, dark = (212, 208, 196, 255), (170, 166, 156, 255), (70, 74, 84, 255)
+    d.rectangle((0, 60, fw, 119), fill=shade)
+    mid = fw // 2
+    d.rectangle((mid - 70, 10, mid + 70, 119), fill=stone)
+    d.polygon([(mid - 78, 12), (mid, -2), (mid + 78, 12)], fill=(60, 96, 150, 255))
+    for tx in (mid - 150, mid + 120, 30, fw - 60):
+        d.rectangle((tx, 30, tx + 30, 119), fill=stone)
+        d.rectangle((tx - 2, 26, tx + 32, 32), fill=shade)
+    for y in range(24, 110, 16):
+        for x in range(mid - 60, mid + 60, 14):
+            d.rectangle((x, y, x + 3, y + 7), fill=dark)
+    for x in range(0, fw, 10):
+        d.rectangle((x, 56, x + 5, 60), fill=stone)
+    save("fortress", fort, 35, 62)
+
+    # Plaza wall: a low wall with railings and crates just behind the fighters.
+    pw = needed_width(70) + 8
+    wall = Image.new("RGBA", (pw, 40), (0, 0, 0, 0))
+    d = ImageDraw.Draw(wall)
+    d.rectangle((0, 16, pw, 39), fill=(150, 132, 110, 255))
+    d.rectangle((0, 16, pw, 18), fill=(186, 168, 140, 255))
+    for x in range(0, pw, 24):
+        d.line((x, 18, x, 39), fill=(118, 102, 86, 255))
+    for x in range(0, pw, 12):
+        d.rectangle((x, 4, x + 1, 15), fill=(60, 60, 70, 255))
+    d.rectangle((0, 2, pw, 4), fill=(60, 60, 70, 255))
+    for cx in (40, 200, 360, pw - 70):
+        d.rectangle((cx, 20, cx + 22, 39), fill=(140, 98, 58, 255), outline=(84, 58, 36, 255))
+        d.line((cx, 20, cx + 22, 39), fill=(84, 58, 36, 255))
+    save("plaza_wall", wall, 70, FLOOR_ROW - 40 + 2)
+
+    # Plaza floor: moves with the fighters, flagstones from the floor line down.
+    flw = needed_width(100)
+    floor = Image.new("RGBA", (flw, 216 - FLOOR_ROW + 4), (0, 0, 0, 0))
+    d = ImageDraw.Draw(floor)
+    d.rectangle((0, 0, flw, floor.size[1]), fill=(176, 160, 132, 255))
+    d.rectangle((0, 0, flw, 3), fill=(140, 126, 104, 255))
+    for row, y in enumerate(range(4, floor.size[1], 8)):
+        d.line((0, y, flw, y), fill=(140, 126, 104, 255))
+        for x in range(row * 12 % 24, flw, 24):
+            d.line((x, y, x, y + 8), fill=(140, 126, 104, 255))
+    save("plaza_floor", floor, 100, FLOOR_ROW - 4)
+
+    # Foreground: bollards and chain at the bottom edge, passing faster than the floor.
+    gw = needed_width(130) + 8
+    fg = Image.new("RGBA", (gw, 14), (0, 0, 0, 0))
+    d = ImageDraw.Draw(fg)
+    for x in range(10, gw, 90):
+        d.rectangle((x, 2, x + 7, 13), fill=(48, 52, 60, 255))
+        d.rectangle((x - 1, 1, x + 8, 3), fill=(80, 86, 96, 255))
+        if x + 90 < gw:
+            for t in range(0, 82, 4):
+                sag = int(4 * math.sin(math.pi * t / 82))
+                d.rectangle((x + 8 + t, 5 + sag, x + 9 + t, 6 + sag), fill=(48, 52, 60, 255))
+    save("foreground", fg, 130, 216 - 14, foreground=True)
+
+    with open(os.path.join(src, "stage.json"), "w") as fh:
+        json.dump({"id": stage, "name": "Marineford", "layers": layers}, fh, indent=2)
+        fh.write("\n")
+    return src
+
+
 # ----------------------------------------------------------------------------------------------------------- CLI
 
 def build(char, aseprite=None):
@@ -581,7 +740,20 @@ def main(argv=None):
     p.add_argument("--out", help="output folder (default: build/previews)")
     s = sub.add_parser("standin", help="draw stand-in mannequin frames")
     s.add_argument("character")
+    st = sub.add_parser("stage", help="build a stage's layers into the game (with --standin, draw placeholder layers first)")
+    st.add_argument("stage")
+    st.add_argument("--standin", action="store_true")
     args = ap.parse_args(argv)
+
+    if args.cmd == "stage":
+        if args.standin:
+            print("wrote", make_standin_stage(args.stage))
+        dest, spec, problems = build_stage(args.stage)
+        print(f"wrote {dest} ({len(spec['layers'])} layers)")
+        for pr in problems:
+            print("problem:", pr)
+        print("ok" if not problems else f"{len(problems)} problem(s)")
+        return 1 if problems else 0
 
     if args.cmd == "standin":
         print("wrote", make_standin(args.character))

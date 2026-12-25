@@ -1,0 +1,4 @@
+{
+  "id": "throw", "name": "Gum-Gum Slingshot", "type": "throw", "input": "throw", "totalFrames": 30,
+  "throw": {"active": [5, 6], "range": 60, "damage": 120, "hitstop": 6}
+}

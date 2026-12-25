@@ -1,0 +1,9 @@
+{
+  "id": "crouch_medium", "name": "Stretch Shin Kick", "input": "2M", "totalFrames": 30, "cancel": "special",
+  "hits": [
+    {"active": [9, 11], "box": {"x": 18, "y": 0, "w": 66, "h": 12}, "damage": 55, "hitstun": 16, "blockstun": 12, "hitstop": 10, "knockback": 300, "guard": "low"}
+  ],
+  "hurtboxes": [
+    {"frames": [8, 22], "x": 10, "y": 0, "w": 74, "h": 14}
+  ]
+}
