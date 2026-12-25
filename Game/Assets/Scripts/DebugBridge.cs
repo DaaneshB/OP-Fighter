@@ -10,6 +10,8 @@ namespace OPFighter.Game
     /// <c>window.opfState</c> as JSON. JavaScript can override a player's input with
     /// <c>unityInstance.SendMessage("MatchRunner", "DebugInput", "1 6L")</c> (player, numpad + buttons, relative to that
     /// player's facing), clear it with <c>"1 off"</c>, and reset with <c>SendMessage("MatchRunner", "DebugReset")</c>.
+    /// A comma list plays one token per frame and then holds the last one: <c>"2 5*2,6,5"</c> waits 2 frames, taps
+    /// forward for one frame, then stands. Messages sent in the same JavaScript call start on the same frame.
     /// </summary>
     public sealed class DebugBridge
     {
@@ -19,7 +21,8 @@ namespace OPFighter.Game
         private static void OPF_PublishState(string json) { }
 #endif
 
-        private readonly string[] _override = new string[2];
+        private readonly System.Collections.Generic.List<string>[] _queue =
+            { new System.Collections.Generic.List<string>(), new System.Collections.Generic.List<string>() };
         private readonly StringBuilder _sb = new StringBuilder(512);
 
         /// <summary>Parses "&lt;player 1|2&gt; &lt;token|off&gt;".</summary>
@@ -29,16 +32,29 @@ namespace OPFighter.Game
             var parts = command.Trim().Split(' ');
             if (parts.Length != 2) return;
             int p = parts[0] == "2" ? 1 : 0;
-            _override[p] = parts[1] == "off" ? null : parts[1];
+            var q = _queue[p];
+            q.Clear();
+            if (parts[1] == "off") return;
+            foreach (var raw in parts[1].Split(','))
+            {
+                string token = raw;
+                int repeat = 1, star = raw.IndexOf('*');
+                if (star > 0 && int.TryParse(raw.Substring(star + 1), out int r) && r > 0) { token = raw.Substring(0, star); repeat = r; }
+                for (int i = 0; i < repeat && q.Count < 600; i++) q.Add(token);
+            }
         }
 
-        public void ClearOverrides() { _override[0] = null; _override[1] = null; }
+        public void ClearOverrides() { _queue[0].Clear(); _queue[1].Clear(); }
 
-        /// <summary>The override for a player as raw input, or -1 when the real controls should be used.</summary>
+        /// <summary>The override for a player this frame as raw input, or -1 when the real controls should be used.
+        /// Call once per simulated frame: it advances the player's token list.</summary>
         public int Override(int player, bool facingRight)
         {
-            string token = _override[player];
-            if (token == null || token.Length == 0) return -1;
+            var q = _queue[player];
+            if (q.Count == 0) return -1;
+            string token = q[0];
+            if (q.Count > 1) q.RemoveAt(0);
+            if (token.Length == 0) return -1;
             int numpad = token[0] - '0';
             if (numpad < 1 || numpad > 9) return -1;
             string b = token.Substring(1);
@@ -56,6 +72,7 @@ namespace OPFighter.Game
                .Append(",\"phase\":\"").Append(st.Phase.ToString()).Append('"')
                .Append(",\"timer\":").Append(st.RoundTimer)
                .Append(",\"hash\":").Append(st.ComputeHash())
+               .Append(",\"freeze\":").Append(st.FreezeFrames)
                .Append(",\"p1\":"); Fighter(st.P1);
             _sb.Append(",\"p2\":"); Fighter(st.P2);
             _sb.Append('}');
@@ -71,6 +88,8 @@ namespace OPFighter.Game
                .Append(",\"stateName\":\"").Append(StateIds.Name(f.StateId)).Append('"')
                .Append(",\"facingRight\":").Append(f.FacingRight ? "true" : "false")
                .Append(",\"combo\":").Append(f.ComboHits)
+               .Append(",\"meter\":").Append(f.Meter)
+               .Append(",\"parries\":").Append(f.Parries)
                .Append('}');
         }
     }

@@ -1,5 +1,5 @@
 {
-  "id": "crouch_heavy", "name": "Sweep", "input": "2H", "totalFrames": 34,
+  "id": "crouch_heavy", "name": "Sweep", "input": "2H", "totalFrames": 34, "cancel": "special",
   "hits": [{ "active": [8, 10], "box": { "x": 16, "y": 0, "w": 56, "h": 12 },
     "damage": 90, "hitstun": 20, "blockstun": 14, "hitstop": 12, "knockback": 300, "guard": "low", "knockdown": true }],
   "hurtboxes": [{ "frames": [1, 34], "x": -16, "y": 0, "w": 32, "h": 56 }, { "frames": [7, 20], "x": 10, "y": 0, "w": 56, "h": 14 }]

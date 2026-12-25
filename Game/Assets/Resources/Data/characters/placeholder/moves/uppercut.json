@@ -1,0 +1,7 @@
+{
+  "id": "uppercut", "name": "Rising uppercut", "type": "special", "motion": "dp", "slot": "down", "totalFrames": 46,
+  "invulnerable": [1, 6],
+  "hits": [{ "active": [4, 10], "box": { "x": 6, "y": 20, "w": 32, "h": 80 },
+    "damage": 110, "chip": 10, "hitstun": 30, "blockstun": 18, "hitstop": 12, "knockback": 150, "guard": "mid", "launch": 1100 }],
+  "hurtboxes": [{ "frames": [7, 30], "x": 4, "y": 20, "w": 30, "h": 80 }]
+}

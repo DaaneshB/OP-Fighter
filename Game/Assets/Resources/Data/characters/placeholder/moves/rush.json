@@ -1,0 +1,9 @@
+{
+  "id": "rush", "name": "Rushing punches", "type": "special", "motion": "qcb", "slot": "back", "totalFrames": 40,
+  "moveX": [{ "frames": [4, 14], "speed": 450 }],
+  "hits": [
+    { "active": [8, 10], "box": { "x": 14, "y": 40, "w": 36, "h": 24 },
+      "damage": 40, "chip": 5, "hitstun": 22, "blockstun": 14, "hitstop": 8, "knockback": 100, "guard": "mid" },
+    { "active": [15, 17], "box": { "x": 14, "y": 40, "w": 40, "h": 24 },
+      "damage": 60, "chip": 6, "hitstun": 24, "blockstun": 14, "hitstop": 10, "knockback": 400, "guard": "mid", "knockdown": true }]
+}

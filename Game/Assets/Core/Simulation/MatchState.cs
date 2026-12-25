@@ -27,6 +27,9 @@ namespace OPFighter.Core.Simulation
         /// <summary>Frames left in a global freeze (hitstop, parry freeze, super flash). Nothing moves while it is above zero.</summary>
         public int FreezeFrames;
 
+        /// <summary>1 or 2 while that player's super flash freezes the screen, else 0.</summary>
+        public int FlashOwner;
+
         public FighterState P1;
         public FighterState P2;
 
@@ -35,6 +38,9 @@ namespace OPFighter.Core.Simulation
 
         public ControlScheme SchemeP1;
         public ControlScheme SchemeP2;
+
+        /// <summary>Projectiles and other things that move on their own. Fixed size so the state copies cheaply.</summary>
+        public readonly Entity[] Entities = new Entity[Entity.Max];
 
         public void CopyFrom(MatchState other)
         {
@@ -45,6 +51,8 @@ namespace OPFighter.Core.Simulation
             WinsP1 = other.WinsP1;
             WinsP2 = other.WinsP2;
             FreezeFrames = other.FreezeFrames;
+            FlashOwner = other.FlashOwner;
+            System.Array.Copy(other.Entities, Entities, Entity.Max);
             P1 = other.P1;
             P2 = other.P2;
             InputP1.CopyFrom(other.InputP1);
@@ -64,7 +72,8 @@ namespace OPFighter.Core.Simulation
         {
             var h = new StateHash();
             h.Add(Frame); h.Add((int)Phase); h.Add(RoundTimer); h.Add(Round);
-            h.Add(WinsP1); h.Add(WinsP2); h.Add(FreezeFrames);
+            h.Add(WinsP1); h.Add(WinsP2); h.Add(FreezeFrames); h.Add(FlashOwner);
+            for (int i = 0; i < Entity.Max; i++) Entities[i].AddToHash(ref h);
             P1.AddToHash(ref h);
             P2.AddToHash(ref h);
             InputP1.AddToHash(ref h);
