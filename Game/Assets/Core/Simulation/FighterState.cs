@@ -18,6 +18,12 @@ namespace OPFighter.Core.Simulation
         public int VelX;
         public int VelY;
         public bool FacingRight;
+        /// <summary>Off the ground: gravity applies, and landing ends the current state.</summary>
+        public bool Airborne;
+        /// <summary>Pushback from hits and blocks, subpixels per frame. Slows by an eighth each frame.</summary>
+        public int PushVel;
+        /// <summary>Bit i set = hit i of the current move has already connected (or been blocked).</summary>
+        public int HitMask;
         /// <summary>Direction of the current jump: 1 forward, 0 straight up, -1 back (relative to facing at take-off).</summary>
         public int JumpDir;
 
@@ -31,6 +37,12 @@ namespace OPFighter.Core.Simulation
         public int ParryWindow;
         public int Flags;
 
+        public const int FlagCrouching = 1 << 0;   // hit or blocked while crouching: use the crouch hurtbox
+        public const int FlagAirAttackUsed = 1 << 1; // one air normal per jump
+
+        public bool HasFlag(int flag) => (Flags & flag) != 0;
+        public void SetFlag(int flag, bool on) { if (on) Flags |= flag; else Flags &= ~flag; }
+
         /// <summary>Four integers each character script may use (for example the Ifrit Jambe timer).</summary>
         public int Script0, Script1, Script2, Script3;
 
@@ -40,7 +52,7 @@ namespace OPFighter.Core.Simulation
         public void AddToHash(ref StateHash h)
         {
             h.Add(CharacterId); h.Add(StateId); h.Add(StateFrame);
-            h.Add(PosX); h.Add(PosY); h.Add(VelX); h.Add(VelY); h.Add(FacingRight); h.Add(JumpDir);
+            h.Add(PosX); h.Add(PosY); h.Add(VelX); h.Add(VelY); h.Add(FacingRight); h.Add(JumpDir); h.Add(Airborne); h.Add(PushVel); h.Add(HitMask);
             h.Add(Health); h.Add(Meter); h.Add(Hitstun); h.Add(Blockstun);
             h.Add(JuggleCount); h.Add(ComboHits); h.Add(ComboScale); h.Add(ParryWindow); h.Add(Flags);
             h.Add(Script0); h.Add(Script1); h.Add(Script2); h.Add(Script3);

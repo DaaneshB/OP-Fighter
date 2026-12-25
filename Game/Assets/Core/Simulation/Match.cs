@@ -58,6 +58,14 @@ namespace OPFighter.Core.Simulation
             };
         }
 
+        private static int Max(int a, int b) => a > b ? a : b;
+
+        private static void AdvanceState(ref FighterState f, CharacterData d, bool justEntered)
+        {
+            if (Combat.Handles(f.StateId)) Combat.Advance(ref f, d, justEntered);
+            else Movement.Advance(ref f, d, justEntered);
+        }
+
         /// <summary>Advances the match by exactly one frame.</summary>
         public void Step(byte inputP1, byte inputP2)
         {
@@ -78,12 +86,14 @@ namespace OPFighter.Core.Simulation
             // 3. Choose states. Commands are read now; attacks use them from phase 3.
             st.P1.LastCommand = CommandReader.Read(st.InputP1, st.P1.FacingRight, st.SchemeP1);
             st.P2.LastCommand = CommandReader.Read(st.InputP2, st.P2.FacingRight, st.SchemeP2);
-            bool new1 = Movement.Choose(ref st.P1, st.InputP1, DataP1);
-            bool new2 = Movement.Choose(ref st.P2, st.InputP2, DataP2);
+            bool new1 = Combat.ChooseAttack(ref st.P1, st.InputP1, st.P1.LastCommand, DataP1)
+                        || Movement.Choose(ref st.P1, st.InputP1, DataP1);
+            bool new2 = Combat.ChooseAttack(ref st.P2, st.InputP2, st.P2.LastCommand, DataP2)
+                        || Movement.Choose(ref st.P2, st.InputP2, DataP2);
 
             // 4. Advance states: timelines and this frame's velocity.
-            Movement.Advance(ref st.P1, DataP1, new1);
-            Movement.Advance(ref st.P2, DataP2, new2);
+            AdvanceState(ref st.P1, DataP1, new1);
+            AdvanceState(ref st.P2, DataP2, new2);
 
             // 5. Character scripts (later phase).
 
@@ -93,11 +103,36 @@ namespace OPFighter.Core.Simulation
             Pushing.Resolve(ref st.P1, ref st.P2, DataP1, DataP2);
 
             // 7. Move entities (phase 5).
-            // 8. Detect hits (phase 3).
-            // 9. Apply hits (phase 3).
+            // 8. Detect hits for both fighters before applying any, so trades are fair.
+            var hit1 = Combat.Detect(st.P1, DataP1, st.P2, DataP2); // P1 hits P2
+            var hit2 = Combat.Detect(st.P2, DataP2, st.P1, DataP1); // P2 hits P1
+
+            // A fighter who is struck loses their own throw. Two throws at once cancel out.
+            if (hit1.Valid && hit2.Valid)
+            {
+                if (hit1.IsThrow && hit2.IsThrow) { hit1.Valid = false; hit2.Valid = false; }
+                else if (hit1.IsThrow) hit1.Valid = false;
+                else if (hit2.IsThrow) hit2.Valid = false;
+            }
+
+            // 9. Apply hits. Hitstop is the longest of this frame's hits.
+            int dir1 = st.InputP1.Numpad(0, st.P1.FacingRight);
+            int dir2 = st.InputP2.Numpad(0, st.P2.FacingRight);
+            int freeze = 0;
+            if (hit1.Valid) freeze = Max(freeze, Combat.Apply(hit1, ref st.P1, DataP1, ref st.P2, DataP2, dir1, dir2));
+            if (hit2.Valid) freeze = Max(freeze, Combat.Apply(hit2, ref st.P2, DataP2, ref st.P1, DataP1, dir2, dir1));
+            if (freeze > st.FreezeFrames) st.FreezeFrames = freeze;
+
+            // End of frame: finished moves and expired stun free the fighter for next frame.
+            Combat.Finish(ref st.P1, DataP1);
+            Combat.Finish(ref st.P2, DataP2);
 
             // 10. Round logic.
-            if (st.Phase == MatchPhase.Fight)
+            if (st.Phase == MatchPhase.Fight && (st.P1.Health <= 0 || st.P2.Health <= 0))
+            {
+                st.Phase = MatchPhase.KO;
+            }
+            else if (st.Phase == MatchPhase.Fight)
             {
                 st.RoundTimer--;
                 if (st.RoundTimer <= 0)

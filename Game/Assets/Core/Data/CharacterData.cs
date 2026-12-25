@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace OPFighter.Core.Data
 {
@@ -34,7 +35,43 @@ namespace OPFighter.Core.Data
         public int AirPushBottom;
         public int AirPushHeight;
 
+        /// <summary>Hurtboxes outside of attacks.</summary>
+        public Box HurtStand;
+        public Box HurtCrouch;
+        public Box HurtAir;
+
+        /// <summary>Frames spent on the floor after a knockdown before getting up.</summary>
+        public int KnockdownFrames;
+
+        public readonly List<MoveData> Moves = new List<MoveData>();
+
+        /// <summary>Index into <see cref="Moves"/> for an input key such as "5L", or -1.</summary>
+        public int FindMove(string input)
+        {
+            for (int i = 0; i < Moves.Count; i++) if (Moves[i].Input == input) return i;
+            return -1;
+        }
+
         public static CharacterData FromJson(string json) => FromJson(Json.Parse(json));
+
+        /// <summary>Loads a character and its move files.</summary>
+        public static CharacterData FromJson(string characterJson, IEnumerable<string> moveJsons)
+        {
+            var d = FromJson(characterJson);
+            foreach (var m in moveJsons) d.Moves.Add(MoveData.FromJson(Json.Parse(m)));
+            d.ValidateMoves();
+            return d;
+        }
+
+        public void ValidateMoves()
+        {
+            for (int i = 0; i < Moves.Count; i++)
+                for (int k = i + 1; k < Moves.Count; k++)
+                {
+                    if (Moves[i].Id == Moves[k].Id) Require(false, $"two moves share the id '{Moves[i].Id}'");
+                    if (Moves[i].Input == Moves[k].Input) Require(false, $"two moves share the input '{Moves[i].Input}'");
+                }
+        }
 
         public static CharacterData FromJson(JsonValue j)
         {
@@ -58,6 +95,10 @@ namespace OPFighter.Core.Data
                 CrouchPushHeight = j["pushbox"]["crouchHeight"].AsInt(),
                 AirPushBottom = j["pushbox"]["airBottom"].AsInt(),
                 AirPushHeight = j["pushbox"]["airHeight"].AsInt(),
+                HurtStand = Box.FromJson(j["hurtboxes"]["stand"]),
+                HurtCrouch = Box.FromJson(j["hurtboxes"]["crouch"]),
+                HurtAir = Box.FromJson(j["hurtboxes"]["air"]),
+                KnockdownFrames = j.IntOr("knockdownFrames", 40),
             };
             d.Validate();
             return d;

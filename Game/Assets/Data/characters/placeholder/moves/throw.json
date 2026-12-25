@@ -1,0 +1,4 @@
+{
+  "id": "throw", "name": "Throw", "type": "throw", "input": "throw", "totalFrames": 28,
+  "throw": { "active": [5, 6], "range": 60, "damage": 120, "hitstop": 6 }
+}

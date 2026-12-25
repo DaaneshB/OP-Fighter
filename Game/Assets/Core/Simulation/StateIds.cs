@@ -16,13 +16,22 @@ namespace OPFighter.Core.Simulation
         public const int Landing = 6;
         public const int DashForward = 7;
         public const int DashBack = 8;
+        public const int Hitstun = 9;
+        public const int Blockstun = 10;
+        /// <summary>Hit in the air: falls, then lands in a knockdown.</summary>
+        public const int AirHit = 11;
+        public const int Knockdown = 12;
+        /// <summary>Being thrown: helpless until the throw's knockdown.</summary>
+        public const int Thrown = 13;
 
         public const int FirstMove = 100;
 
         public static bool IsGroundedActionable(int state)
             => state == Idle || state == WalkForward || state == WalkBack || state == Crouch;
 
-        public static bool IsAirborne(int state) => state == Air;
+        public static bool IsMove(int state) => state >= FirstMove;
+        public static int MoveIndex(int state) => state - FirstMove;
+        public static int ForMove(int index) => FirstMove + index;
 
         public static string Name(int state)
         {
@@ -37,6 +46,11 @@ namespace OPFighter.Core.Simulation
                 case Landing: return "Landing";
                 case DashForward: return "DashForward";
                 case DashBack: return "DashBack";
+                case Hitstun: return "Hitstun";
+                case Blockstun: return "Blockstun";
+                case AirHit: return "AirHit";
+                case Knockdown: return "Knockdown";
+                case Thrown: return "Thrown";
                 default: return state >= FirstMove ? $"Move{state}" : $"State{state}";
             }
         }

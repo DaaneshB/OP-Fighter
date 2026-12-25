@@ -90,6 +90,33 @@ Decision: the architecture doc called for one copyable struct; C# 9 structs can'
 - `Match` now takes each player's `CharacterData`; health comes from the data file.
 - 127 core tests pass, including jump arcs, walls, corner pushing, crossing over and 5,000 random frames twice.
 
+## Phase 3: what was done
+
+- `Core/Data/MoveData.cs` and `Box.cs`: a move file has total frames, any number of hits (active frames, hitbox,
+  damage, chip, hitstun, blockstun, hitstop, knockback, guard mid/low/overhead/unblockable, knockdown), extra
+  hurtboxes per frame range, or a throw (active frames, range, damage). Frames are 1-based; boxes are in pixels from
+  the feet, facing right, and mirror with facing. Files load from `characters/<id>/moves/*.json` and are validated.
+- Placeholder character: 10 moves (5L 5M 5H, 2L 2M 2H, jL jM jH, throw) and stand, crouch and air hurtboxes.
+  5L is +4 on hit and +1 on block, so it links into itself.
+- `Simulation/Combat.cs`:
+  - Attacks start from idle, walk, crouch and landing; one air attack per jump. Lows are 2X, air normals are jX,
+    and L + M on the ground is a throw.
+  - Both fighters' hits are found before any are applied, so trades work. A struck thrower loses the throw; two
+    throws at once cancel (a throw tech).
+  - Blocking: hold back. Mids block either way, lows need down-back, overheads need standing back, no air block.
+    Normals do no chip; specials and supers will (phase 5).
+  - Damage scales 10% per earlier hit in the combo, down to 30%. The count resets when stun ends.
+  - Hitstop freezes both fighters and the timer. Pushback slides the defender, or the attacker if the defender is
+    in the corner.
+  - A hit in the air pops the fighter up and they fall into a knockdown (40 frames, no hurtbox). Throws knock down;
+    holding back swaps sides. Health at 0 sets the match to KO and stops the timer.
+  - Moves and stun end at the end of the frame, so frame advantage is exact (blockstun 10 vs 9 recovery = +1).
+- 150 core tests pass, including frame tests for hit, block, low, overhead, throw, back throw, hitstop, link
+  scaling, knockdown, air hit, trade, KO and a determinism run.
+
+Known gaps for later phases: after a KO the fighters can still move and hit (phase 6 adds rounds); no specials,
+cancels, meter, parry or juggle limits yet (phase 5).
+
 ## Running the core tests
 
 ```
@@ -100,5 +127,7 @@ Requires the .NET 8 SDK. No Unity install needed.
 
 ## Next step
 
-Phase 3 (combat basics): move files with hitboxes and hurtboxes, hit and block, hitstun, blockstun, hitstop,
-damage scaling, knockdown, throws, high and low guard. Write the frame tests first.
+Phase 4 (first playable): `MatchRunner`, placeholder `FighterView` rectangles with hitbox display, camera, basic HUD,
+keyboard and controller input, `DebugBridge` and a Playwright smoke test that lands a hit in the browser build.
+Before it starts DB adds the `UNITY_LICENSE`, `UNITY_EMAIL` and `UNITY_PASSWORD` secrets and sets Pages to
+GitHub Actions.

@@ -1,0 +1,6 @@
+{
+  "id": "crouch_light", "name": "Crouching light", "input": "2L", "totalFrames": 12,
+  "hits": [{ "active": [4, 5], "box": { "x": 16, "y": 4, "w": 30, "h": 10 },
+    "damage": 25, "hitstun": 11, "blockstun": 9, "hitstop": 8, "knockback": 300, "guard": "low" }],
+  "hurtboxes": [{ "frames": [1, 12], "x": -16, "y": 0, "w": 32, "h": 56 }, { "frames": [3, 7], "x": 10, "y": 2, "w": 30, "h": 12 }]
+}
