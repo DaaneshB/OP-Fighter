@@ -1,4 +1,5 @@
 using OPFighter.Core;
+using OPFighter.Core.Art;
 using UnityEngine;
 
 namespace OPFighter.Game
@@ -6,7 +7,7 @@ namespace OPFighter.Game
     /// <summary>
     /// Draws the game at its native 384x216 resolution, scaled to the window with letterboxing, using IMGUI.
     /// World drawing takes game pixels with y up from the floor; the camera follows the fighters.
-    /// IMGUI keeps the placeholder independent of the render pipeline; real sprites arrive in phase 7.
+    /// IMGUI keeps drawing independent of the render pipeline; sprites are drawn from the sheet with point filtering.
     /// </summary>
     public sealed class Stage
     {
@@ -56,6 +57,34 @@ namespace OPFighter.Game
             Fill(x, y + h - 1, w, 1, c);
             Fill(x, y, 1, h, c);
             Fill(x + w - 1, y, 1, h, c);
+        }
+
+        /// <summary>
+        /// Draws a sprite cell with its anchor on the world point (footX, footY), mirrored around the anchor when
+        /// facing left, clipped to the native frame. Multiplied by <paramref name="tint"/>.
+        /// </summary>
+        public void Sprite(Texture2D sheet, SpriteFrame cell, int footX, int footY, bool facingRight, Color tint)
+        {
+            // The anchor pixel sits in the column at footX and the row just above the floor line at footY.
+            int ax = footX - CameraX + W / 2;
+            int ay = H - FloorFromBottom - footY - 1;
+            int left = facingRight ? ax - cell.AnchorX : ax - (cell.W - 1 - cell.AnchorX);
+            int top = ay - cell.AnchorY;
+
+            // Clip on screen, then move the matching cell edges (swapped when mirrored).
+            int cl = Mathf.Max(0, -left), cr = Mathf.Max(0, left + cell.W - W);
+            int ct = Mathf.Max(0, -top), cb = Mathf.Max(0, top + cell.H - H);
+            int w = cell.W - cl - cr, h = cell.H - ct - cb;
+            if (w <= 0 || h <= 0) return;
+            int srcLeft = facingRight ? cl : cr;
+
+            float sw = sheet.width, sh = sheet.height;
+            float u = (cell.X + srcLeft) / sw, uw = w / sw;
+            float v = (sh - (cell.Y + cell.H - cb)) / sh, vh = h / sh; // texture v runs bottom-up
+            var uv = facingRight ? new Rect(u, v, uw, vh) : new Rect(u + uw, v, -uw, vh);
+            GUI.color = tint;
+            GUI.DrawTextureWithTexCoords(ToScreen(left + cl, top + ct, w, h), sheet, uv, true);
+            GUI.color = Color.white;
         }
 
         /// <summary>Fills a rectangle in native screen pixels (origin top-left), clipped to the frame.</summary>

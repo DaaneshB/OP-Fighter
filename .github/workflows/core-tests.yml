@@ -17,3 +17,11 @@ jobs:
         run: dotnet test Tests/Core.Tests --nologo
       - name: Compile-check the Unity scripts against UnityEngine reference assemblies
         run: dotnet build Tests/Game.Compile --nologo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test the art pipeline and check the shipped sprites
+        run: |
+          pip install pillow pytest
+          python -m pytest -q tools/art/tests
+          for c in Game/Assets/Resources/Art/characters/*/; do python tools/art/opf_art.py check "$(basename "$c")"; done

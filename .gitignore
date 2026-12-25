@@ -43,3 +43,8 @@ Tests/Playwright/playwright-report/
 Tests/Web/node_modules/
 Tests/Web/smoke.png
 Tests/Web/title.png
+
+# Art tool output
+/build/
+__pycache__/
+.pytest_cache/
