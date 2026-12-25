@@ -1,0 +1,25 @@
+{
+  "id": "placeholder",
+  "name": "Placeholder",
+  "health": 1000,
+  "walk": { "forward": 300, "back": 240 },
+  "dash": {
+    "forward": { "frames": 20, "moveFrames": 14, "speed": 650 },
+    "back": { "frames": 24, "moveFrames": 14, "speed": 550 }
+  },
+  "jump": {
+    "startup": 4,
+    "velocity": 1300,
+    "gravity": 75,
+    "forwardSpeed": 350,
+    "backSpeed": 300,
+    "landing": 3
+  },
+  "pushbox": {
+    "width": 40,
+    "height": 80,
+    "crouchHeight": 56,
+    "airBottom": 24,
+    "airHeight": 48
+  }
+}

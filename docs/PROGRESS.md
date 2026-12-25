@@ -12,7 +12,7 @@ Planning docs (source of truth for scope and design):
 | --- | --- |
 | 0. Foundation | Done |
 | 1. Core loop and input | In review |
-| 2. Movement | Not started |
+| 2. Movement | In review |
 | 3. Combat basics | Not started |
 | 4. First playable | Not started |
 | 5. SF3 systems | Not started |
@@ -76,6 +76,20 @@ Claude can't run the Unity editor, so these steps generate Unity's own project f
 Decision: the architecture doc called for one copyable struct; C# 9 structs can't hold fixed arrays without
 `unsafe`, so `MatchState` is a class with an explicit `CopyFrom`. Same effect, tested by the save/resume test.
 
+## Phase 2: what was done
+
+- `Core/Data/Json.cs`: a small dependency-free JSON reader. Whole numbers only, so a fraction in a data file is a
+  load error with its line number, never a silent float.
+- `Core/Data/CharacterData.cs` and `Data/characters/placeholder/character.json`: health, walk speeds, dashes,
+  jump (startup, velocity, gravity, forward and back speed, landing) and pushbox sizes, validated on load.
+- Movement states (`StateIds`): idle, walk forward and back, crouch, jump start, air, landing, forward and back dash.
+  Dashes are a double tap within 12 frames. Jump direction is locked at take-off.
+- `Pushing`: walls at 288 px from centre (Marineford is 576 px wide), pushboxes that never overlap (a cornered
+  fighter makes the other one absorb the push), a 320 px maximum spread so both fit on screen, and facing that
+  switches only when a fighter is grounded and free to turn. In the air the pushbox is raised so jumps can cross over.
+- `Match` now takes each player's `CharacterData`; health comes from the data file.
+- 127 core tests pass, including jump arcs, walls, corner pushing, crossing over and 5,000 random frames twice.
+
 ## Running the core tests
 
 ```
@@ -86,5 +100,5 @@ Requires the .NET 8 SDK. No Unity install needed.
 
 ## Next step
 
-Phase 2 (movement): JSON character loader, data-driven state machine, walk, dash, jump arcs, crouch, pushboxes,
-walls, maximum spread, and facing switch, with a placeholder fighter. Write jump-arc and wall tests first.
+Phase 3 (combat basics): move files with hitboxes and hurtboxes, hit and block, hitstun, blockstun, hitstop,
+damage scaling, knockdown, throws, high and low guard. Write the frame tests first.

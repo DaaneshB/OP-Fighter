@@ -16,6 +16,12 @@ namespace OPFighter.Core
         public const int NativeWidth = 384;
         public const int NativeHeight = 216;
 
+        /// <summary>Half the stage width in pixels. Marineford is one and a half screens wide (576 px).</summary>
+        public const int StageHalfWidthPx = 288;
+
+        /// <summary>Most distance between the two fighters' centres, so both always fit on screen.</summary>
+        public const int MaxSpreadPx = 320;
+
         /// <summary>Round timer length in seconds.</summary>
         public const int RoundSeconds = 99;
 
