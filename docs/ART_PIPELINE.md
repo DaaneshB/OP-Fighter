@@ -100,6 +100,18 @@ python tools/art/opf_art.py stage marineford            # build into Resources/A
 python tools/art/opf_art.py stage marineford --standin  # redraw the placeholder layers first
 ```
 
+## Effects and sounds
+
+Effects come from frame events (`Core/Presentation/FrameEvents.cs`), which compare each frame with the one before:
+hit (light, medium or heavy, at the point where the boxes overlap), block, parry, throw, super flash, KO and the
+start of each round. `Scripts/EffectsView.cs` draws them as simple pixel shapes: hit sparks, block shards, a
+parry ring and blue flash, throw dust, the super background with speed lines, a white flash on KO, and screen
+shake on medium and heavy hits and on KO. Sprite effects can replace the shapes later without touching the game.
+
+Sounds: put a clip named after its cue in `Game/Assets/Resources/Audio/` (`.wav` or `.ogg`) and it plays:
+`hit_light`, `hit_medium`, `hit_heavy`, `block`, `parry`, `throw`, `super`, `ko`, `fight`. A missing clip is
+skipped, so they can be added one at a time. Requirement P9: free-license sound effects only, no voice clips.
+
 ## In the game
 
 `SpritePicker` (Core) picks the drawing from the simulation state alone, so replays and rollback always show what

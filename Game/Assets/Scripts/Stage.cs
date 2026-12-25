@@ -18,6 +18,9 @@ namespace OPFighter.Game
 
         private float _scale = 1f, _offX, _offY;
 
+        /// <summary>Screen shake for this frame, in native pixels; moves the world, not the HUD.</summary>
+        public int ShakeX, ShakeY;
+
         /// <summary>Camera centre in game pixels.</summary>
         public int CameraX { get; private set; }
 
@@ -46,8 +49,8 @@ namespace OPFighter.Game
         /// <summary>Fills a rectangle in world pixels (x right, y up from the floor).</summary>
         public void Fill(int x, int y, int w, int h, Color c)
         {
-            int sx = x - CameraX + W / 2;
-            int sy = H - FloorFromBottom - (y + h);
+            int sx = x - CameraX + W / 2 + ShakeX;
+            int sy = H - FloorFromBottom - (y + h) + ShakeY;
             ScreenFill(sx, sy, w, h, c);
         }
 
@@ -66,8 +69,8 @@ namespace OPFighter.Game
         public void Sprite(Texture2D sheet, SpriteFrame cell, int footX, int footY, bool facingRight, Color tint)
         {
             // The anchor pixel sits in the column at footX and the row just above the floor line at footY.
-            int ax = footX - CameraX + W / 2;
-            int ay = H - FloorFromBottom - footY - 1;
+            int ax = footX - CameraX + W / 2 + ShakeX;
+            int ay = H - FloorFromBottom - footY - 1 + ShakeY;
             int left = facingRight ? ax - cell.AnchorX : ax - (cell.W - 1 - cell.AnchorX);
             Blit(sheet, cell.X, cell.Y, cell.W, cell.H, left, ay - cell.AnchorY, !facingRight, tint);
         }

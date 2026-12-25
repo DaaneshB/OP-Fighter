@@ -59,8 +59,10 @@ namespace OPFighter.Game
             {
                 var l = _art.Layers[i];
                 if (l.Foreground != foreground) continue;
-                int left = l.ScreenLeft(stage.CameraX, Stage.W);
-                stage.Blit(_textures[i], l.FrameAt(gameFrame) * l.Width, 0, l.Width, l.Height, left, l.Top, false, Color.white);
+                // Far layers barely shake; the floor and foreground shake with the fighters.
+                int sx = stage.ShakeX * l.Parallax / 100, sy = stage.ShakeY * l.Parallax / 100;
+                int left = l.ScreenLeft(stage.CameraX, Stage.W) + sx;
+                stage.Blit(_textures[i], l.FrameAt(gameFrame) * l.Width, 0, l.Width, l.Height, left, l.Top + sy, false, Color.white);
             }
         }
 

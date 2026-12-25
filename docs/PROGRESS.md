@@ -243,10 +243,15 @@ effects.
   clock, coverage check), `Scripts/StageView.cs` (draws back layers, then fighters, then foreground layers; the
   old plain stage if the art is missing), `Stage.Blit`. `opf_art.py stage` builds layers and checks widths and
   alpha; `--standin` draws 6 placeholder layers (sky, animated bay, fortress, plaza wall, floor, foreground chain).
-- Tests: 230 core tests (14 Luffy, 4 stage) and 9 Python tool tests.
+- Hit effects and sound hooks (requirement P7): `FrameEvents` (Core) turns the difference between two frames into
+  hit, block, parry, throw, super, KO and round-start events with contact points, so effects only read the game.
+  `EffectsView` draws sparks sized by hit weight, block shards, the parry ring and flash, throw dust, the super
+  background, the KO flash and screen shake (world only, not the HUD). `SoundHooks` plays `Resources/Audio/<cue>`
+  when a clip exists; none are included yet.
+- Tests: 236 core tests (14 Luffy, 4 stage, 6 events) and 9 Python tool tests.
 
 Not done: Rocket stays on the ground (it launches, but Luffy does not rise with it; a rising move needs vertical
-move steps, worth adding with Sanji's Sky Walk), alternate palette for mirror matches (P2 tint for now), sounds.
+move steps, worth adding with Sanji's Sky Walk), alternate palette for mirror matches (P2 tint for now), the sound clips themselves, sprite-based effects.
 
 ## Running the core tests
 

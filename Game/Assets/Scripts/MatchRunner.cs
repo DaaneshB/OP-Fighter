@@ -30,6 +30,7 @@ namespace OPFighter.Game
         private readonly DebugBridge _bridge = new DebugBridge();
         private readonly Stage _stage = new Stage();
         private readonly StageView _stageView = new StageView();
+        private readonly EffectsView _effects = new EffectsView();
         private readonly FighterView _p1View = new FighterView(new Color(0.85f, 0.2f, 0.2f), Color.white);
         private readonly FighterView _p2View = new FighterView(new Color(0.2f, 0.45f, 0.9f), new Color(0.7f, 0.82f, 1f)); // until palette swaps
         private bool _showBoxes;
@@ -54,6 +55,8 @@ namespace OPFighter.Game
             _input = new InputRouter();
             _front.AssignDefaults(InputRouter.FirstGamepad());
             InputSystem.onDeviceChange += OnDeviceChange;
+            _effects.Sound = new SoundHooks(gameObject.AddComponent<AudioSource>());
+            if (FindAnyObjectByType<AudioListener>() == null) gameObject.AddComponent<AudioListener>();
         }
 
         private void OnDestroy() => InputSystem.onDeviceChange -= OnDeviceChange;
@@ -87,6 +90,7 @@ namespace OPFighter.Game
                 _p1Data = Character(settings.CharacterP1);
                 _p2Data = Character(settings.CharacterP2);
                 _match = new Match(settings, _p1Data, _p2Data);
+                _effects.Clear();
                 _showBoxes = _front.Mode == GameMode.Training;
                 _clock.Reset();
                 _error = null;
@@ -154,7 +158,9 @@ namespace OPFighter.Game
         {
             var st = _match.State;
             int o1 = _bridge.Override(0, st.P1.FacingRight), o2 = _bridge.Override(1, st.P2.FacingRight);
+            _effects.BeforeStep(st);
             _match.Step(o1 >= 0 ? (byte)o1 : p1Hardware, o2 >= 0 ? (byte)o2 : p2Hardware);
+            _effects.AfterStep(st, _p1Data, _p2Data);
             if (st.Phase == MatchPhase.MatchOver && st.PhaseFrame >= ResultsDelay) _front.MatchOver();
             _bridge.Publish(st, _front.Screen.ToString());
         }
@@ -244,12 +250,15 @@ namespace OPFighter.Game
         private void DrawMatch(MatchState st)
         {
             _stage.Follow(GameConstants.SubpixelsToPixels(st.P1.PosX), GameConstants.SubpixelsToPixels(st.P2.PosX));
+            _effects.ShakeOffset(out _stage.ShakeX, out _stage.ShakeY);
             _stageView.DrawBack(_stage, st.Frame);
-            if (st.FlashOwner != 0) _stage.ScreenFill(0, 0, Stage.W, Stage.H, new Color(0f, 0f, 0f, 0.55f)); // super flash
+            _effects.DrawSuperBackground(_stage, st);
             _p1View.Draw(_stage, st.P1, _p1Data, _showBoxes);
             _p2View.Draw(_stage, st.P2, _p2Data, _showBoxes);
             DrawProjectiles(st);
+            _effects.Draw(_stage);
             _stageView.DrawFront(_stage, st.Frame);
+            _stage.ShakeX = _stage.ShakeY = 0; // the HUD stays still
             Hud.Draw(_stage, st, _p1Data, _p2Data, _showBoxes);
         }
 
