@@ -58,6 +58,9 @@ jobs:
           projectPath: Game
           targetPlatform: WebGL
           buildName: OPFighter
+          # unity-builder v4 looks for "-webgl-3" images, but GameCI only publishes Unity 6.6 as "-webgl-4".
+          # Keep this in step with Game/ProjectSettings/ProjectVersion.txt.
+          customImage: unityci/editor:ubuntu-6000.6.12f1-webgl-4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
