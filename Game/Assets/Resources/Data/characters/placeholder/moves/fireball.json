@@ -1,0 +1,7 @@
+{
+  "id": "fireball", "name": "Fireball", "type": "special", "motion": "qcf", "slot": "forward", "totalFrames": 42,
+  "projectile": { "spawnFrame": 12, "x": 30, "y": 50, "speed": 450, "life": 150,
+    "box": { "x": -10, "y": -8, "w": 20, "h": 16 },
+    "hit": { "box": { "x": -10, "y": -8, "w": 20, "h": 16 }, "damage": 60, "chip": 8, "hitstun": 18, "blockstun": 14,
+      "hitstop": 8, "knockback": 300, "guard": "mid" } }
+}

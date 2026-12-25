@@ -1,0 +1,7 @@
+{
+  "id": "fireball_ex", "name": "EX Fireball", "type": "special", "exOf": "fireball", "totalFrames": 38,
+  "projectile": { "spawnFrame": 10, "x": 30, "y": 50, "speed": 650, "life": 120, "hits": 2, "hitInterval": 6,
+    "box": { "x": -12, "y": -10, "w": 24, "h": 20 },
+    "hit": { "box": { "x": -12, "y": -10, "w": 24, "h": 20 }, "damage": 50, "chip": 6, "hitstun": 16, "blockstun": 12,
+      "hitstop": 7, "knockback": 200, "guard": "mid" } }
+}

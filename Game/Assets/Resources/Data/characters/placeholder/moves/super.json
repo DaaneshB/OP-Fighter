@@ -1,0 +1,12 @@
+{
+  "id": "super", "name": "Super combo", "type": "super", "totalFrames": 64, "superFlash": 40,
+  "invulnerable": [1, 12],
+  "moveX": [{ "frames": [6, 20], "speed": 350 }],
+  "hits": [
+    { "active": [10, 12], "box": { "x": 12, "y": 30, "w": 44, "h": 40 },
+      "damage": 80, "chip": 10, "hitstun": 30, "blockstun": 20, "hitstop": 6, "knockback": 50, "guard": "mid" },
+    { "active": [16, 18], "box": { "x": 12, "y": 30, "w": 44, "h": 40 },
+      "damage": 80, "chip": 10, "hitstun": 30, "blockstun": 20, "hitstop": 6, "knockback": 50, "guard": "mid" },
+    { "active": [24, 27], "box": { "x": 12, "y": 20, "w": 50, "h": 60 },
+      "damage": 150, "chip": 15, "hitstun": 30, "blockstun": 20, "hitstop": 14, "knockback": 500, "guard": "mid", "knockdown": true }]
+}

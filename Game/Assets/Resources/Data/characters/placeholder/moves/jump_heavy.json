@@ -1,0 +1,5 @@
+{
+  "id": "jump_heavy", "name": "Jumping heavy", "input": "jH", "totalFrames": 28,
+  "hits": [{ "active": [8, 14], "box": { "x": 6, "y": 4, "w": 38, "h": 22 },
+    "damage": 90, "hitstun": 19, "blockstun": 15, "hitstop": 12, "knockback": 350, "guard": "overhead" }]
+}

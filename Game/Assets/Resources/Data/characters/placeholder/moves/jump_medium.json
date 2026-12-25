@@ -1,0 +1,5 @@
+{
+  "id": "jump_medium", "name": "Jumping medium", "input": "jM", "totalFrames": 24,
+  "hits": [{ "active": [6, 12], "box": { "x": 8, "y": 10, "w": 32, "h": 18 },
+    "damage": 60, "hitstun": 17, "blockstun": 13, "hitstop": 10, "knockback": 300, "guard": "overhead" }]
+}

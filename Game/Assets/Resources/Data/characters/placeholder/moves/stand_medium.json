@@ -1,0 +1,6 @@
+{
+  "id": "stand_medium", "name": "Standing medium", "input": "5M", "totalFrames": 22, "cancel": "special",
+  "hits": [{ "active": [6, 8], "box": { "x": 18, "y": 48, "w": 42, "h": 14 },
+    "damage": 60, "hitstun": 16, "blockstun": 13, "hitstop": 10, "knockback": 400, "guard": "mid" }],
+  "hurtboxes": [{ "frames": [5, 12], "x": 10, "y": 46, "w": 42, "h": 16 }]
+}
