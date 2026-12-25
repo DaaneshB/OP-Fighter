@@ -330,5 +330,20 @@ namespace OPFighter.Core.Tests
             Assert.Equal(a.State.ComputeHash(), b.State.ComputeHash());
             Assert.True(a.State.P1.Health < D.Health || a.State.P2.Health < D.Health, "script never landed a hit");
         }
+
+        [Fact]
+        public void Active_hitboxes_show_only_during_active_frames()
+        {
+            var m = NewMatch(-150, 150);
+            var boxes = new Box[4];
+            Run(m, "5L");
+            int startup = Move("5L").Startup;
+            for (int frame = 1; frame <= Move("5L").TotalFrames; frame++)
+            {
+                bool active = frame >= startup && frame <= Move("5L").Hits[0].ActiveEnd;
+                Assert.Equal(active ? 1 : 0, Combat.ActiveHitboxes(m.State.P1, D, boxes));
+                Run(m, "5");
+            }
+        }
     }
 }

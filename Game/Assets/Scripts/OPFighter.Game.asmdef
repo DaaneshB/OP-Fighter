@@ -1,0 +1,17 @@
+{
+    "name": "OPFighter.Game",
+    "rootNamespace": "OPFighter.Game",
+    "references": [
+        "OPFighter.Core",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
