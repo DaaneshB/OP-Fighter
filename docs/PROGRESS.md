@@ -1,0 +1,74 @@
+# Build progress
+
+Planning docs (source of truth for scope and design):
+- Research plan: https://claude.ai/artifact/8p7QBQrEvfsgBMvxdfs7sz
+- Requirements and scope: https://claude.ai/artifact/VCHAtuADQb9kQMY55DKKZX
+- Architecture: https://claude.ai/artifact/T9xSG8zsysiPfevguen3sQ
+- Phased build plan: https://claude.ai/artifact/SN5YLouwaw2N2gMSM3RppF
+
+## Phase status
+
+| Phase | Status |
+| --- | --- |
+| 0. Foundation | Done |
+| 1. Core loop and input | Not started |
+| 2. Movement | Not started |
+| 3. Combat basics | Not started |
+| 4. First playable | Not started |
+| 5. SF3 systems | Not started |
+| 6. Match flow and training | Not started |
+| 7. Art pipeline (Luffy) | Not started |
+| 8. Luffy and Marineford | Not started |
+| 9. Zoro | Not started |
+| 10. Sanji | Not started |
+| 11. Buggy | Not started |
+| 12. Enel | Not started |
+| 13. Polish and release | Not started |
+
+## Phase 0: what was done
+
+- `Game/` is the Unity project folder. It holds only what Unity can't generate itself:
+  the simulation core in `Game/Assets/Core` (an assembly with no Unity references) and a minimal `Packages/manifest.json`.
+- `Tests/Core.Tests` is an xUnit project that compiles the same `Game/Assets/Core/**/*.cs` files. 22 tests:
+  constants, the fixed-step `FrameClock`, the `StateHash` used for determinism checks, and guards that the core
+  never references UnityEngine or uses floating point.
+- CI: `core-tests.yml` runs on every push and pull request. `webgl.yml` builds the browser version with GameCI
+  and deploys it to GitHub Pages, and skips itself until the Unity setup below is done.
+
+- DB opened the project in Unity 6000.6.12f1 and installed URP, Input System, 2D Sprite and 2D Pixel Perfect.
+  Claude committed the generated files, renamed the default scene to `Assets/Scenes/Boot.unity`, added it to the
+  build list, and set WebGL compression to Disabled.
+
+## One-time setup for DB (done except step 7)
+
+Claude can't run the Unity editor, so these steps generate Unity's own project files.
+
+1. Pull the `phase-0-foundation` branch (or `main` after merging).
+2. In Unity Hub: **Add > Add project from disk**, pick the `Game` folder, choose Unity 6.6 (6000.6.12f1).
+3. Once it opens, in **Window > Package Manager > Unity Registry**, install:
+   - Universal RP
+   - Input System (say **Yes** when asked to restart and enable the new input backend)
+   - 2D Sprite
+   - 2D Pixel Perfect
+4. In **Edit > Project Settings > Player > Web > Publishing Settings**, set **Compression Format** to **Disabled**
+   (GitHub Pages can't serve Unity's compressed files without extra headers).
+5. In **File > Build Profiles**, switch the platform to **Web** (install the Web module in Unity Hub if asked).
+6. Save, close Unity, and commit everything Unity created under `Game/` (`Packages/`, `ProjectSettings/`, and the
+   new `.meta` files). The `.gitignore` already excludes `Library/`, `Temp/` and `Logs/`.
+7. For the browser build (needed by phase 4): add the repository secrets `UNITY_LICENSE`, `UNITY_EMAIL` and
+   `UNITY_PASSWORD` as described in https://game.ci/docs/github/activation, and set
+   **Settings > Pages > Source** to **GitHub Actions**.
+
+## Running the core tests
+
+```
+dotnet test Tests/Core.Tests
+```
+
+Requires the .NET 8 SDK. No Unity install needed.
+
+## Next step
+
+Phase 1 (core loop and input): `MatchState`, `Match.Step` with the 10-step frame order, the 8-bit frame input,
+the 60-frame input buffer, motion detection (QCF, QCB, DP, charge, double QCF), simplified S + direction commands,
+and state hashing. Write the motion tests first.
